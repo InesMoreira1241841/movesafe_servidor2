@@ -1,0 +1,14 @@
+<aside class="sidebar">
+    <div class="titulo">Navegação</div>
+    <nav>
+        <a href="/" class="{{ 'ativo' if request.path == '/' else '' }}">
+            <i class="bi bi-speedometer2"></i>Dashboard
+        </a>
+        <a href="#" class="desativado" title="Em breve">
+            <i class="bi bi-clock-history"></i>Histórico
+        </a>
+        <a href="#" class="desativado" title="Em breve">
+            <i class="bi bi-people"></i>Doentes
+        </a>
+    </nav>
+</aside>
