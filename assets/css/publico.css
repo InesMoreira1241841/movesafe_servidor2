@@ -1,0 +1,386 @@
+/* ==========================================================================
+   MoveSafe - Estilos da área pública (site introdutório e login)
+   Variáveis, botões, cartões e badges estão em base.css
+   ========================================================================== */
+
+html { scroll-behavior: smooth; }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+}
+
+/* ---------------------------------------- NAVEGAÇÃO ---------------------------------------- */
+.nav-publica {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 20;
+}
+
+.nav-publica .interior {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+}
+
+.nav-publica ul {
+    display: flex;
+    gap: 28px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+}
+
+.nav-publica ul a {
+    color: var(--text-muted);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: .95rem;
+}
+
+.nav-publica ul a:hover {
+    color: var(--primary);
+}
+
+/* ---------------------------------------- SECÇÕES ---------------------------------------- */
+.seccao {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 72px 24px;
+}
+
+.seccao + .seccao {
+    border-top: 1px solid var(--border);
+}
+
+.seccao h2 {
+    font-size: 1.75rem;
+    font-weight: 700;
+    letter-spacing: -.01em;
+    margin: 0 0 12px;
+    color: var(--ink);
+}
+
+.seccao .intro {
+    color: var(--text-muted);
+    max-width: 62ch;
+    line-height: 1.6;
+    margin: 0 0 36px;
+}
+
+/* ---------------------------------------- HERO ---------------------------------------- */
+.hero {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 80px 24px 72px;
+    display: grid;
+    grid-template-columns: 1.1fr .9fr;
+    gap: 56px;
+    align-items: center;
+}
+
+.hero h1 {
+    font-size: clamp(2rem, 4.2vw, 3rem);
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -.02em;
+    color: var(--ink);
+    margin: 0 0 20px;
+}
+
+.hero p {
+    color: var(--text-muted);
+    font-size: 1.1rem;
+    line-height: 1.6;
+    max-width: 52ch;
+    margin: 0 0 28px;
+}
+
+.hero .acoes {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+/* Exemplo de ecrã (ilustrativo) */
+.exemplo {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px 20px;
+}
+
+.exemplo-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 14px;
+    font-weight: 600;
+    font-size: .95rem;
+}
+
+.exemplo .badge-estado {
+    font-size: 1rem;
+    padding: 4px 14px;
+}
+
+.exemplo svg {
+    width: 100%;
+    height: auto;
+    display: block;
+}
+
+.exemplo-valores {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.exemplo-valores b {
+    font-size: 1.35rem;
+    display: block;
+    line-height: 1.2;
+}
+
+.exemplo-valores span {
+    font-size: .8rem;
+    color: var(--text-muted);
+}
+
+.exemplo-nota {
+    text-align: center;
+    margin-top: 10px;
+}
+
+/* ---------------------------------------- SENSORES ---------------------------------------- */
+.linhas {
+    display: grid;
+    gap: 20px;
+}
+
+.linha-sensor {
+    border-left: 4px solid var(--border);
+    padding: 4px 0 4px 20px;
+    max-width: 70ch;
+}
+
+.linha-sensor h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 4px;
+}
+
+.linha-sensor p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+.linha-sensor.emg { border-left-color: var(--emg); }
+.linha-sensor.ecg { border-left-color: var(--ecg); }
+.linha-sensor.temp { border-left-color: var(--temp); }
+
+/* ---------------------------------------- ZONAS ---------------------------------------- */
+.linha-zona {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 20px;
+    align-items: center;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--border);
+    max-width: 780px;
+}
+
+.linha-zona:last-child { border-bottom: 0; }
+
+.linha-zona .badge-estado {
+    font-size: 1rem;
+    padding: 5px 16px;
+    justify-self: start;
+}
+
+.linha-zona p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+/* ---------------------------------------- COMO FUNCIONA (sequência real) ---------------------------------------- */
+.passos {
+    list-style: none;
+    counter-reset: passo;
+    padding: 0;
+    margin: 0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 32px;
+}
+
+.passos li {
+    counter-increment: passo;
+    border-top: 2px solid var(--primary);
+    padding-top: 16px;
+}
+
+.passos li::before {
+    content: counter(passo);
+    display: block;
+    font-weight: 700;
+    color: var(--primary);
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+}
+
+.passos h3 {
+    font-size: 1.05rem;
+    font-weight: 600;
+    margin: 0 0 6px;
+}
+
+.passos p {
+    margin: 0;
+    color: var(--text-muted);
+    line-height: 1.55;
+}
+
+/* ---------------------------------------- EQUIPA ---------------------------------------- */
+.equipa {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 24px;
+}
+
+.equipa h3 {
+    font-size: 1rem;
+    font-weight: 600;
+    margin: 0 0 2px;
+}
+
+.equipa p {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: .9rem;
+}
+
+/* ---------------------------------------- RODAPÉ ---------------------------------------- */
+.rodape-publico {
+    border-top: 1px solid var(--border);
+    background: var(--surface);
+}
+
+.rodape-publico .interior {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 24px;
+    color: var(--text-muted);
+    font-size: .85rem;
+}
+
+/* ---------------------------------------- LOGIN ---------------------------------------- */
+.pagina-login {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+.login-caixa {
+    width: 100%;
+    max-width: 400px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 32px;
+}
+
+.login-caixa h1 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 24px 0 4px;
+    color: var(--ink);
+}
+
+.login-caixa label {
+    display: block;
+    font-weight: 500;
+    font-size: .9rem;
+    margin: 18px 0 6px;
+}
+
+.login-caixa input {
+    width: 100%;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font: inherit;
+    background: var(--surface);
+    color: var(--text);
+}
+
+.login-caixa input:focus {
+    outline: 2px solid var(--primary);
+    outline-offset: 0;
+    border-color: var(--primary);
+}
+
+.campo-password { position: relative; }
+.campo-password input { padding-right: 44px; }
+
+.campo-password button {
+    position: absolute;
+    right: 4px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: 0;
+    background: transparent;
+    color: var(--text-muted);
+    padding: 6px 10px;
+    border-radius: 6px;
+}
+
+.campo-password button:hover { color: var(--primary); }
+
+.login-caixa .btn-movesafe {
+    width: 100%;
+    margin-top: 24px;
+    cursor: pointer;
+}
+
+.alerta-login {
+    background: var(--danger-bg);
+    color: var(--danger);
+    border: 1px solid #FDA29B;
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-top: 18px;
+    font-size: .9rem;
+    font-weight: 500;
+}
+
+.login-caixa .voltar {
+    display: block;
+    text-align: center;
+    margin-top: 24px;
+    font-size: .9rem;
+    color: var(--primary);
+    text-decoration: none;
+}
+
+.login-caixa .voltar:hover { text-decoration: underline; }
+
+/* ---------------------------------------- RESPONSIVO ---------------------------------------- */
+@media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 36px; }
+    .passos { grid-template-columns: 1fr; }
+    .nav-publica ul { display: none; }
+    .linha-zona { grid-template-columns: 1fr; gap: 8px; }
+}

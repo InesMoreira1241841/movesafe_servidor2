@@ -1,0 +1,138 @@
+/* ==========================================================================
+   MoveSafe - Estilos comuns a todas as páginas (paleta do ficheiro "Estética Site")
+   ========================================================================== */
+
+:root {
+    --primary: #0E5FD8;
+    --primary-dark: #0A3F8F;
+    --accent: #0FB5A6;
+    --ink: #0B1726;
+    --bg: #F7F8FA;
+    --surface: #FFFFFF;
+    --border: #E4E7EC;
+    --text: #101828;
+    --text-muted: #667085;
+    /* sensores (só nos gráficos e nas legendas dos sensores) */
+    --ecg: #E5484D;
+    --emg: #7C5CFC;
+    --temp: #F59E0B;
+    /* estados (só em badges e alertas pequenos) */
+    --ok: #067647;
+    --ok-bg: #ECFDF3;
+    --warn: #B54708;
+    --warn-bg: #FFFAEB;
+    --danger: #B42318;
+    --danger-bg: #FEF3F2;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    margin: 0;
+}
+
+/* ---------------------------------------- MARCA ---------------------------------------- */
+.marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 700;
+    font-size: 1.2rem;
+    color: var(--ink);
+    text-decoration: none;
+}
+
+.marca i {
+    color: var(--primary);
+    font-size: 1.5rem;
+}
+
+.marca small {
+    font-weight: 400;
+    color: var(--text-muted);
+    font-size: .85rem;
+}
+
+/* ---------------------------------------- BOTÕES ---------------------------------------- */
+.btn-movesafe {
+    display: inline-block;
+    background: var(--primary);
+    color: #fff;
+    border: 1px solid var(--primary);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: .95rem;
+    text-decoration: none;
+    transition: background-color .2s;
+}
+
+.btn-movesafe:hover {
+    background: var(--primary-dark);
+    border-color: var(--primary-dark);
+    color: #fff;
+}
+
+.btn-contorno {
+    display: inline-block;
+    background: transparent;
+    color: var(--primary);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-weight: 600;
+    font-size: .95rem;
+    text-decoration: none;
+}
+
+.btn-contorno:hover {
+    border-color: var(--primary);
+    color: var(--primary-dark);
+}
+
+.btn-movesafe:focus-visible,
+.btn-contorno:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+/* ---------------------------------------- CARTÕES E TEXTO ---------------------------------------- */
+.cartao {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    height: 100%;
+}
+
+.legenda {
+    color: var(--text-muted);
+    font-size: .85rem;
+}
+
+/* ---------------------------------------- BADGES DE ESTADO ---------------------------------------- */
+.badge-estado {
+    display: inline-block;
+    font-size: 1.25rem;
+    font-weight: 700;
+    padding: 6px 16px;
+    border-radius: 999px;
+    background: var(--bg);
+    color: var(--text-muted);
+}
+
+.badge-estado.estado-ok {
+    background: var(--ok-bg);
+    color: var(--ok);
+}
+
+.badge-estado.estado-warn {
+    background: var(--warn-bg);
+    color: var(--warn);
+}
+
+.badge-estado.estado-danger {
+    background: var(--danger-bg);
+    color: var(--danger);
+}

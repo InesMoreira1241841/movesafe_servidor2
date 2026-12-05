@@ -1,0 +1,143 @@
+{% set css_pagina = "publico.css" %}
+{% set titulo_pagina = "MoveSafe | Telemetria para reabilitação" %}
+{% include "assets/includes/head.html" %}
+
+<body>
+
+    {% include "assets/includes/publico/header.html" %}
+
+    <main>
+
+        <!-- Início -->
+        <section class="hero" id="inicio">
+            <div>
+                <h1>Saber quando abrandar, antes de o doente ter de o dizer.</h1>
+                <p>O MoveSafe acompanha o doente durante a sessão de reabilitação e mostra à equipa, em tempo real,
+                    se o esforço está seguro, no limite ou em sobrecarga.</p>
+                <div class="acoes">
+                    {% if session.get('profissional_id') %}
+                    <a href="{{ url_for('home.inicio') }}" class="btn-movesafe">Ir para o dashboard</a>
+                    {% else %}
+                    <a href="{{ url_for('login.entrar') }}" class="btn-movesafe">Entrar na área clínica</a>
+                    {% endif %}
+                    <a href="#como-funciona" class="btn-contorno">Ver como funciona</a>
+                </div>
+            </div>
+
+            <div>
+                <div class="exemplo" role="img"
+                    aria-label="Exemplo ilustrativo do ecrã do profissional: zona Limite, com gráfico de ECG e três valores">
+                    <div class="exemplo-topo">
+                        <span>Zona atual</span>
+                        <span class="badge-estado estado-warn">Limite</span>
+                    </div>
+                    <svg viewBox="0 0 300 70" fill="none" aria-hidden="true">
+                        <polyline stroke="#E5484D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
+                            points="0,42 40,42 46,28 52,56 58,10 64,62 70,42 110,42 120,37 130,42 170,42 176,28 182,56 188,10 194,62 200,42 240,42 250,37 260,42 300,42" />
+                    </svg>
+                    <div class="exemplo-valores">
+                        <div><b>36,8 °C</b><span>Temperatura</span></div>
+                        <div><b>112 bpm</b><span>Freq. cardíaca</span></div>
+                        <div><b>41 %</b><span>Fadiga muscular</span></div>
+                    </div>
+                </div>
+                <p class="legenda exemplo-nota">Exemplo ilustrativo, não são dados reais.</p>
+            </div>
+        </section>
+
+        <!-- O que medimos -->
+        <section class="seccao" id="sensores">
+            <h2>O que medimos</h2>
+            <p class="intro">Três sinais recolhidos ao mesmo tempo, sem cabos a prender o doente.</p>
+            <div class="linhas">
+                <div class="linha-sensor emg">
+                    <h3>Atividade muscular (sEMG)</h3>
+                    <p>Mostra quando o músculo começa a cansar, sem esperar que o doente o diga.</p>
+                </div>
+                <div class="linha-sensor ecg">
+                    <h3>Atividade cardíaca (ECG)</h3>
+                    <p>A variabilidade da frequência cardíaca (RMSSD) revela stresse fisiológico antes de a
+                        frequência cardíaca mudar.</p>
+                </div>
+                <div class="linha-sensor temp">
+                    <h3>Temperatura cutânea</h3>
+                    <p>Ajuda a perceber se o corpo está a sobreaquecer durante o esforço.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Zonas -->
+        <section class="seccao" id="zonas">
+            <h2>Três zonas, em vez de sim ou não</h2>
+            <p class="intro">Um alerta só quando a fadiga já está instalada chega tarde. Por isso o MoveSafe
+                classifica o esforço em três zonas, e avisa a equipa quando o doente passa de uma para a seguinte.</p>
+            <div>
+                <div class="linha-zona">
+                    <span class="badge-estado estado-ok">Segura</span>
+                    <p>Intensidade adequada, sem sinais críticos de stresse ou fadiga.</p>
+                </div>
+                <div class="linha-zona">
+                    <span class="badge-estado estado-warn">Limite</span>
+                    <p>Sinais precoces de fadiga ou descida acentuada da variabilidade da frequência cardíaca.
+                        Convém abrandar.</p>
+                </div>
+                <div class="linha-zona">
+                    <span class="badge-estado estado-danger">Sobrecarga</span>
+                    <p>Exaustão muscular, stresse cardiovascular ou sobreaquecimento. O alerta dispara de imediato,
+                        com aviso visual e sonoro.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Como funciona -->
+        <section class="seccao" id="como-funciona">
+            <h2>Como funciona</h2>
+            <p class="intro">Do doente ao ecrã do profissional, em três passos.</p>
+            <ol class="passos">
+                <li>
+                    <h3>O doente usa o dispositivo</h3>
+                    <p>Um nó vestível, alimentado a bateria, capta sEMG, ECG e temperatura e envia os dados por Wi-Fi.</p>
+                </li>
+                <li>
+                    <h3>Os dados são processados</h3>
+                    <p>Um servidor filtra os sinais, calcula a variabilidade da frequência cardíaca e a fadiga muscular
+                        e classifica a zona.</p>
+                </li>
+                <li>
+                    <h3>A equipa acompanha</h3>
+                    <p>O profissional vê os gráficos e os alertas em tempo real e consulta o histórico das sessões.</p>
+                </li>
+            </ol>
+        </section>
+
+        <!-- Equipa -->
+        <section class="seccao" id="equipa">
+            <h2>Equipa</h2>
+            <p class="intro">Projeto desenvolvido no ISEP, no âmbito da Licenciatura em Engenharia Biomédica.</p>
+            <div class="equipa">
+                <div>
+                    <h3>Carolina Teixeira</h3>
+                    <p>Licenciatura em Engenharia Biomédica, ISEP</p>
+                </div>
+                <div>
+                    <h3>Inês Moreira</h3>
+                    <p>Licenciatura em Engenharia Biomédica, ISEP</p>
+                </div>
+                <div>
+                    <h3>Mariana Afonso</h3>
+                    <p>Licenciatura em Engenharia Biomédica, ISEP</p>
+                </div>
+                <div>
+                    <h3>Pedro Guimarães</h3>
+                    <p>Departamento de Engenharia Física, ISEP</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <footer class="rodape-publico">
+        <div class="interior">{{ APP_COPYRIGHT }} {{ APP_NAME }}. Projeto académico do ISEP.</div>
+    </footer>
+
+    {% include "assets/includes/publico/footer.html" %}

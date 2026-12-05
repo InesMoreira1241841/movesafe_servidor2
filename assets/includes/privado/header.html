@@ -1,0 +1,27 @@
+<header class="topo">
+    <a class="marca" href="{{ url_for('home.inicio') }}">
+        <i class="bi bi-activity"></i>
+        <span>{{ APP_NAME }} <small>| Telemetria para reabilitação</small></span>
+    </a>
+
+    <div class="d-flex align-items-center gap-3">
+        <span class="sessao-pill"><span class="ponto"></span>Sessão em curso</span>
+
+        <div class="dropdown">
+            <button class="btn-utilizador dropdown-toggle" type="button" id="menuUtilizador"
+                data-bs-toggle="dropdown" aria-expanded="false">
+                <i class="bi bi-person-circle"></i>
+                <span>{{ session['nome'] }}</span>
+            </button>
+            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="menuUtilizador">
+                <li><h6 class="dropdown-header">{{ session['email'] }}</h6></li>
+                <li><hr class="dropdown-divider"></li>
+                <li>
+                    <a class="dropdown-item text-danger" href="{{ url_for('logout.sair') }}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Terminar sessão
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</header>

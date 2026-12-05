@@ -1,7 +1,7 @@
 <aside class="sidebar">
     <div class="titulo">Navegação</div>
     <nav>
-        <a href="/" class="{{ 'ativo' if request.path == '/' else '' }}">
+        <a href="{{ url_for('home.inicio') }}" class="ativo">
             <i class="bi bi-speedometer2"></i>Dashboard
         </a>
         <a href="#" class="desativado" title="Em breve">

@@ -1,0 +1,44 @@
+{% set css_pagina = "publico.css" %}
+{% set titulo_pagina = "Entrar | MoveSafe" %}
+{% include "assets/includes/head.html" %}
+
+<body class="pagina-login">
+
+    <main class="login-caixa">
+
+        <a class="marca" href="{{ url_for('index.inicio') }}">
+            <i class="bi bi-activity"></i><span>{{ APP_NAME }}</span>
+        </a>
+
+        <h1>Entrar</h1>
+        <p class="legenda mb-0">Acesso reservado aos profissionais de saúde.</p>
+
+        {% if erros %}
+        <div class="alerta-login" role="alert">
+            {% for erro in erros %}
+            <div>{{ erro }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <form action="{{ url_for('login.entrar') }}" method="POST" novalidate>
+
+            <label for="email">E-mail</label>
+            <input type="email" id="email" name="email" value="{{ email }}" autocomplete="username" autofocus>
+
+            <label for="password">Palavra-passe</label>
+            <div class="campo-password">
+                <input type="password" id="password" name="password" autocomplete="current-password">
+                <button type="button" id="verPassword" aria-label="Mostrar palavra-passe">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+
+            <button type="submit" class="btn-movesafe">Entrar</button>
+        </form>
+
+        <a href="{{ url_for('index.inicio') }}" class="voltar">Voltar à página inicial</a>
+
+    </main>
+
+    {% include "assets/includes/publico/footer.html" %}

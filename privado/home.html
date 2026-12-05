@@ -1,0 +1,106 @@
+{% set css_pagina = "privado.css" %}
+{% set titulo_pagina = "Dashboard | MoveSafe" %}
+{% include "assets/includes/head.html" %}
+
+<body>
+
+    {% include "assets/includes/privado/header.html" %}
+
+    <div class="layout">
+
+        {% include "assets/includes/privado/sidebar/dashboard.html" %}
+
+        <main class="conteudo">
+
+            <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                <div>
+                    <h1 class="h4 fw-bold mb-0">Dashboard</h1>
+                    <span class="legenda" id="estadoLigacao">A ligar ao servidor…</span>
+                </div>
+                <button id="btnSom" class="btn-som" type="button">
+                    <i class="bi bi-volume-mute me-1"></i>Ativar som dos alertas
+                </button>
+            </div>
+
+            <!-- Alerta (aparece quando alerta_ativo = true) -->
+            <div id="alertaCaixa" class="alerta-caixa d-none" role="alert">
+                <i class="bi bi-exclamation-triangle-fill"></i>
+                <div>
+                    <div>Alerta: doente em zona de sobrecarga</div>
+                    <div class="legenda" id="alertaHora" style="color:inherit;opacity:.8"></div>
+                </div>
+            </div>
+
+            <!-- Zona + métricas -->
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-lg-4">
+                    <div class="cartao zona" id="cartaoZona">
+                        <h2>Zona atual</h2>
+                        <span class="badge-estado" id="zonaBadge">Sem dados</span>
+                        <p class="legenda mt-3 mb-0" id="zonaTexto">À espera dos primeiros registos.</p>
+                    </div>
+                </div>
+
+                <div class="col-6 col-lg-2">
+                    <div class="cartao metrica">
+                        <div class="nome"><span class="marcador" style="background:var(--temp)"></span>Temperatura</div>
+                        <div><span class="valor" id="valTemp">–</span><span class="unidade">°C</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="cartao metrica">
+                        <div class="nome"><span class="marcador" style="background:var(--ecg)"></span>Freq. cardíaca</div>
+                        <div><span class="valor" id="valFc">–</span><span class="unidade">bpm</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="cartao metrica">
+                        <div class="nome"><span class="marcador" style="background:var(--primary)"></span>VFC (RMSSD)</div>
+                        <div><span class="valor" id="valRmssd">–</span><span class="unidade">ms</span></div>
+                    </div>
+                </div>
+                <div class="col-6 col-lg-2">
+                    <div class="cartao metrica">
+                        <div class="nome"><span class="marcador" style="background:var(--emg)"></span>Fadiga muscular</div>
+                        <div><span class="valor" id="valFadiga">–</span><span class="unidade">%</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Gráficos -->
+            <div class="row g-3">
+                <div class="col-12 col-xl-6">
+                    <div class="cartao">
+                        <h2>Temperatura cutânea (°C)</h2>
+                        <div class="grafico-caixa"><canvas id="gTemp"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="cartao">
+                        <h2>Frequência cardíaca (bpm)</h2>
+                        <div class="grafico-caixa"><canvas id="gFc"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="cartao">
+                        <h2>Variabilidade da FC – RMSSD (ms)</h2>
+                        <div class="grafico-caixa"><canvas id="gRmssd"></canvas></div>
+                    </div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="cartao">
+                        <h2>Amplitude sEMG (RMS)</h2>
+                        <div class="grafico-caixa"><canvas id="gEmg"></canvas></div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Variável passada do Python para o JavaScript (como no home.php do LusoHealth) -->
+    <script>
+        window.SESSAO_ID = {{ sessao_id }};
+    </script>
+
+    {% include "assets/includes/privado/footer.html" %}
