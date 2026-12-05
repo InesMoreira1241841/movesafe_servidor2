@@ -1,5 +1,5 @@
 # --------------------------------------------------------------------
-# Login do profissional (junta o login.php e o processa_login.php)
+# Login do profissional
 # --------------------------------------------------------------------
 from flask import Blueprint, render_template, request, session, redirect, url_for, current_app
 from werkzeug.security import check_password_hash

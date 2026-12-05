@@ -1,5 +1,5 @@
 # --------------------------------------------------------------------
-# Site introdutório (equivalente ao public/index.php)
+# Site introdutório
 # --------------------------------------------------------------------
 from flask import Blueprint, render_template
 

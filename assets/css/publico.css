@@ -3,10 +3,14 @@
    Variáveis, botões, cartões e badges estão em base.css
    ========================================================================== */
 
-html { scroll-behavior: smooth; }
+html {
+    scroll-behavior: smooth;
+}
 
 @media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
+    html {
+        scroll-behavior: auto;
+    }
 }
 
 /* ---------------------------------------- NAVEGAÇÃO ---------------------------------------- */
@@ -26,6 +30,14 @@ html { scroll-behavior: smooth; }
     align-items: center;
     justify-content: space-between;
     gap: 24px;
+}
+
+/* Logo MoveSafe */
+.logo-movesafe {
+    height: 55px;
+    width: auto;
+    display: block;
+    object-fit: contain;
 }
 
 .nav-publica ul {
@@ -54,7 +66,7 @@ html { scroll-behavior: smooth; }
     padding: 72px 24px;
 }
 
-.seccao + .seccao {
+.seccao+.seccao {
     border-top: 1px solid var(--border);
 }
 
@@ -68,7 +80,7 @@ html { scroll-behavior: smooth; }
 
 .seccao .intro {
     color: var(--text-muted);
-    max-width: 62ch;
+    text-align: justify;
     line-height: 1.6;
     margin: 0 0 36px;
 }
@@ -108,12 +120,6 @@ html { scroll-behavior: smooth; }
 }
 
 /* Exemplo de ecrã (ilustrativo) */
-.exemplo {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 12px;
-    padding: 18px 20px;
-}
 
 .exemplo-topo {
     display: flex;
@@ -129,10 +135,12 @@ html { scroll-behavior: smooth; }
     padding: 4px 14px;
 }
 
-.exemplo svg {
+.exemplo .imagem-movesafe {
     width: 100%;
     height: auto;
     display: block;
+    object-fit: contain;
+    border-radius: 8px;
 }
 
 .exemplo-valores {
@@ -160,6 +168,71 @@ html { scroll-behavior: smooth; }
     margin-top: 10px;
 }
 
+
+/* ---------------------------------------- A NOSSA MISSÃO ---------------------------------------- */
+
+.cartoes-missao {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 24px;
+    margin-top: 32px;
+    width: 100%;
+}
+
+.cartao-missao {
+    position: relative;
+    padding: 30px 26px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    transition: transform .25s ease, box-shadow .25s ease, border-color .25s ease;
+
+    /* Alinhamento dos elementos */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+}
+
+.cartao-missao:hover {
+    transform: translateY(-5px);
+    border-color: var(--primary);
+    box-shadow: 0 10px 28px rgba(0, 0, 0, .07);
+}
+
+.icone-missao {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+    color: var(--primary);
+    margin-bottom: 22px;
+}
+
+.icone-missao svg {
+    width: 24px;
+    height: 24px;
+    stroke: currentColor;
+}
+
+.cartao-missao h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+    color: var(--ink);
+    margin: 0 0 10px;
+}
+
+.cartao-missao p {
+    font-size: .95rem;
+    line-height: 1.65;
+    color: var(--text-muted);
+    margin: 0;
+}
+
+
 /* ---------------------------------------- SENSORES ---------------------------------------- */
 .linhas {
     display: grid;
@@ -184,9 +257,17 @@ html { scroll-behavior: smooth; }
     line-height: 1.55;
 }
 
-.linha-sensor.emg { border-left-color: var(--emg); }
-.linha-sensor.ecg { border-left-color: var(--ecg); }
-.linha-sensor.temp { border-left-color: var(--temp); }
+.linha-sensor.emg {
+    border-left-color: var(--emg);
+}
+
+.linha-sensor.ecg {
+    border-left-color: var(--ecg);
+}
+
+.linha-sensor.temp {
+    border-left-color: var(--temp);
+}
 
 /* ---------------------------------------- ZONAS ---------------------------------------- */
 .linha-zona {
@@ -197,9 +278,13 @@ html { scroll-behavior: smooth; }
     padding: 16px 0;
     border-bottom: 1px solid var(--border);
     max-width: 780px;
+    margin: 0 auto;
+    text-align: center;
 }
 
-.linha-zona:last-child { border-bottom: 0; }
+.linha-zona:last-child {
+    border-bottom: 0;
+}
 
 .linha-zona .badge-estado {
     font-size: 1rem;
@@ -213,36 +298,60 @@ html { scroll-behavior: smooth; }
     line-height: 1.55;
 }
 
-/* ---------------------------------------- COMO FUNCIONA (sequência real) ---------------------------------------- */
+/* ---------------------------------------- COMO FUNCIONA  ---------------------------------------- */
 .passos {
+    position: relative;
     list-style: none;
-    counter-reset: passo;
     padding: 0;
     margin: 0;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 32px;
 }
 
-.passos li {
-    counter-increment: passo;
-    border-top: 2px solid var(--primary);
-    padding-top: 16px;
+/* Linha que liga as três etapas */
+.passos::before {
+    content: "";
+    position: absolute;
+    top: 22px;
+    left: 16.66%;
+    right: 16.66%;
+    height: 3px;
+    background: var(--border);
 }
 
-.passos li::before {
-    content: counter(passo);
-    display: block;
-    font-weight: 700;
+.passos li {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 0;
+    border: 0;
+}
+
+/* Círculos numerados */
+.numero-passo {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border: 2px solid var(--primary);
+    border-radius: 50%;
+    background: var(--surface);
     color: var(--primary);
-    font-size: 1.1rem;
-    margin-bottom: 6px;
+    font-weight: 700;
+    font-size: 1rem;
+    margin-bottom: 20px;
+    z-index: 1;
 }
 
 .passos h3 {
     font-size: 1.05rem;
     font-weight: 600;
-    margin: 0 0 6px;
+    margin: 0 0 8px;
 }
 
 .passos p {
@@ -252,6 +361,20 @@ html { scroll-behavior: smooth; }
 }
 
 /* ---------------------------------------- EQUIPA ---------------------------------------- */
+
+/* Link para o site do ISEP */
+#equipa .intro a {
+    color: inherit;
+    text-decoration: underline;
+    text-decoration-color: var(--primary);
+    text-underline-offset: 3px;
+    transition: color .2s ease;
+}
+
+#equipa .intro a:hover {
+    color: var(--primary);
+}
+
 .equipa {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
@@ -332,8 +455,13 @@ html { scroll-behavior: smooth; }
     border-color: var(--primary);
 }
 
-.campo-password { position: relative; }
-.campo-password input { padding-right: 44px; }
+.campo-password {
+    position: relative;
+}
+
+.campo-password input {
+    padding-right: 44px;
+}
 
 .campo-password button {
     position: absolute;
@@ -347,7 +475,9 @@ html { scroll-behavior: smooth; }
     border-radius: 6px;
 }
 
-.campo-password button:hover { color: var(--primary); }
+.campo-password button:hover {
+    color: var(--primary);
+}
 
 .login-caixa .btn-movesafe {
     width: 100%;
@@ -375,12 +505,73 @@ html { scroll-behavior: smooth; }
     text-decoration: none;
 }
 
-.login-caixa .voltar:hover { text-decoration: underline; }
+.login-caixa .voltar:hover {
+    text-decoration: underline;
+}
 
 /* ---------------------------------------- RESPONSIVO ---------------------------------------- */
 @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 48px; gap: 36px; }
-    .passos { grid-template-columns: 1fr; }
-    .nav-publica ul { display: none; }
-    .linha-zona { grid-template-columns: 1fr; gap: 8px; }
+    .hero {
+        grid-template-columns: 1fr;
+        padding-top: 48px;
+        gap: 36px;
+    }
+
+    .passos {
+        grid-template-columns: 1fr;
+    }
+
+    .nav-publica ul {
+        display: none;
+    }
+
+    .linha-zona {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    /* Caminho vertical em ecrãs pequenos */
+    .passos {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .passos::before {
+        top: 22px;
+        bottom: 22px;
+        left: 22px;
+        right: auto;
+        width: 3px;
+        height: auto;
+    }
+
+    .passos li {
+        flex-direction: row;
+        align-items: flex-start;
+        text-align: left;
+        gap: 20px;
+    }
+
+    .numero-passo {
+        margin-bottom: 0;
+    }
+
+    .cartoes-missao {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .cartao-missao {
+        padding: 24px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .cartao-missao {
+        transition: none;
+    }
+
+    .cartao-missao:hover {
+        transform: none;
+    }
 }

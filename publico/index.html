@@ -11,7 +11,7 @@
         <!-- Início -->
         <section class="hero" id="inicio">
             <div>
-                <h1>Saber quando abrandar, antes de o doente ter de o dizer.</h1>
+                <h1>MoveSafe: Tecnologia do momento, confiança em cada movimento</h1>
                 <p>O MoveSafe acompanha o doente durante a sessão de reabilitação e mostra à equipa, em tempo real,
                     se o esforço está seguro, no limite ou em sobrecarga.</p>
                 <div class="acoes">
@@ -25,23 +25,70 @@
             </div>
 
             <div>
-                <div class="exemplo" role="img"
-                    aria-label="Exemplo ilustrativo do ecrã do profissional: zona Limite, com gráfico de ECG e três valores">
-                    <div class="exemplo-topo">
-                        <span>Zona atual</span>
-                        <span class="badge-estado estado-warn">Limite</span>
-                    </div>
-                    <svg viewBox="0 0 300 70" fill="none" aria-hidden="true">
-                        <polyline stroke="#E5484D" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"
-                            points="0,42 40,42 46,28 52,56 58,10 64,62 70,42 110,42 120,37 130,42 170,42 176,28 182,56 188,10 194,62 200,42 240,42 250,37 260,42 300,42" />
-                    </svg>
-                    <div class="exemplo-valores">
-                        <div><b>36,8 °C</b><span>Temperatura</span></div>
-                        <div><b>112 bpm</b><span>Freq. cardíaca</span></div>
-                        <div><b>41 %</b><span>Fadiga muscular</span></div>
-                    </div>
+                <div class="exemplo" role="img" aria-label="Exemplo ilustrativo do protótipo do MoveSafe">
+                    <img src="{{ url_for('static', filename='img/movesafe.png') }}"
+                        alt="Exemplo ilustrativo do protótipo do MoveSafe" class="imagem-movesafe">
                 </div>
-                <p class="legenda exemplo-nota">Exemplo ilustrativo, não são dados reais.</p>
+                <p class="legenda exemplo-nota">Exemplo ilustrativo, não é a solução final.</p>
+            </div>
+        </section>
+
+        <!-- A nossa missão -->
+        <section class="seccao missao" id="missao">
+            <h2>A nossa missão</h2>
+            <p class="intro">
+                Desenvolvemos soluções inteligentes para tornar o acompanhamento
+                da reabilitação mais contínuo, informado e seguro.
+            </p>
+
+            <div class="cartoes-missao">
+
+                <div class="cartao-missao">
+                    <div class="icone-missao">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="4" y="4" width="16" height="16" rx="3" />
+                            <path d="M9 9h6v6H9z" />
+                            <path d="M9 1v3M15 1v3M9 20v3M15 20v3M1 9h3M1 15h3M20 9h3M20 15h3" />
+                        </svg>
+                    </div>
+                    <h3>Tecnologia</h3>
+                    <p>
+                        Integramos sensores e processamento inteligente de dados
+                        para acompanhar o esforço físico em tempo real.
+                    </p>
+                </div>
+
+                <div class="cartao-missao">
+                    <div class="icone-missao">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </div>
+                    <h3>Segurança</h3>
+                    <p>
+                        Identificamos sinais de fadiga e sobrecarga para apoiar
+                        uma reabilitação mais segura e controlada.
+                    </p>
+                </div>
+
+                <div class="cartao-missao">
+                    <div class="icone-missao">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 21s-8-4.5-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 6.5-8 11-8 11z" />
+                            <path d="m9 12 2 2 4-4" />
+                        </svg>
+                    </div>
+                    <h3>Confiança</h3>
+                    <p>
+                        Disponibilizamos informação contínua para ajudar os
+                        profissionais a acompanhar cada sessão com maior confiança.
+                    </p>
+                </div>
+
             </div>
         </section>
 
@@ -92,20 +139,33 @@
         <!-- Como funciona -->
         <section class="seccao" id="como-funciona">
             <h2>Como funciona</h2>
-            <p class="intro">Do doente ao ecrã do profissional, em três passos.</p>
+
             <ol class="passos">
                 <li>
-                    <h3>O doente usa o dispositivo</h3>
-                    <p>Um nó vestível, alimentado a bateria, capta sEMG, ECG e temperatura e envia os dados por Wi-Fi.</p>
+                    <span class="numero-passo">01</span>
+                    <div>
+                        <h3>Recolha dos sinais</h3>
+                        <p>O doente utiliza o dispositivo vestível, que capta sEMG, ECG e temperatura e envia os dados
+                            por Wi-Fi.</p>
+                    </div>
                 </li>
+
                 <li>
-                    <h3>Os dados são processados</h3>
-                    <p>Um servidor filtra os sinais, calcula a variabilidade da frequência cardíaca e a fadiga muscular
-                        e classifica a zona.</p>
+                    <span class="numero-passo">02</span>
+                    <div>
+                        <h3>Processamento dos dados</h3>
+                        <p>O servidor analisa os sinais, calcula os indicadores de fadiga e classifica o esforço em três
+                            zonas.</p>
+                    </div>
                 </li>
+
                 <li>
-                    <h3>A equipa acompanha</h3>
-                    <p>O profissional vê os gráficos e os alertas em tempo real e consulta o histórico das sessões.</p>
+                    <span class="numero-passo">03</span>
+                    <div>
+                        <h3>Monitorização em tempo real</h3>
+                        <p>O profissional acompanha os resultados, visualiza os gráficos e recebe alertas durante a
+                            sessão.</p>
+                    </div>
                 </li>
             </ol>
         </section>
@@ -113,7 +173,13 @@
         <!-- Equipa -->
         <section class="seccao" id="equipa">
             <h2>Equipa</h2>
-            <p class="intro">Projeto desenvolvido no ISEP, no âmbito da Licenciatura em Engenharia Biomédica.</p>
+            <p class="intro">Projeto desenvolvido no
+                <a href="https://www.isep.ipp.pt/" target="_blank" rel="noopener noreferrer">
+                    Instituto Superior de Engenharia do Porto
+                </a>no âmbito da unidade curricular de Laboratório de Sistemas Biomédicos da Licenciatura em
+                Engenharia
+                Biomédica.
+            </p>
             <div class="equipa">
                 <div>
                     <h3>Carolina Teixeira</h3>

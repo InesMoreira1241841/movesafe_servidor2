@@ -1,5 +1,5 @@
 # --------------------------------------------------------------------
-# MoveSafe - Servidor 2 (ponto de entrada, equivalente ao index.php da raiz)
+# MoveSafe - Servidor 2 (ponto de entrada)
 # Cria a aplicação, liga as pastas e regista as rotas.
 # --------------------------------------------------------------------
 import os
@@ -22,10 +22,10 @@ app = Flask(__name__, template_folder=".", static_folder="assets", static_url_pa
 
 app.config.update(
     SECRET_KEY=SECRET_KEY,
-    SESSION_COOKIE_HTTPONLY=True,                     # o JavaScript não consegue ler o cookie
+    SESSION_COOKIE_HTTPONLY=True,                          # o JavaScript não consegue ler o cookie
     SESSION_COOKIE_SAMESITE="Lax",
     SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),  # só HTTPS quando está online
-    PERMANENT_SESSION_LIFETIME=timedelta(hours=8),    # um turno de trabalho
+    PERMANENT_SESSION_LIFETIME=timedelta(hours=8),         # um turno de trabalho
 )
 
 app.register_blueprint(index)

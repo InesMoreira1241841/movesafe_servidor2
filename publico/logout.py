@@ -1,5 +1,5 @@
 # --------------------------------------------------------------------
-# Terminar sessão (equivalente ao public/logout.php)
+# Terminar sessão
 # --------------------------------------------------------------------
 from flask import Blueprint, session, redirect, url_for
 

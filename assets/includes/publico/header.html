@@ -1,10 +1,11 @@
 <header class="nav-publica">
     <div class="interior">
         <a class="marca" href="{{ url_for('index.inicio') }}">
-            <i class="bi bi-activity"></i><span>{{ APP_NAME }}</span>
+            <img src="{{ url_for('static', filename='img/logo_completo.jpeg') }}" alt="Logo MoveSafe" class="logo-movesafe">
         </a>
         <nav aria-label="Principal">
             <ul>
+                <li><a href="{{ url_for('index.inicio') }}#missao">Missão</a></li>
                 <li><a href="{{ url_for('index.inicio') }}#sensores">O que medimos</a></li>
                 <li><a href="{{ url_for('index.inicio') }}#zonas">Zonas</a></li>
                 <li><a href="{{ url_for('index.inicio') }}#como-funciona">Como funciona</a></li>
