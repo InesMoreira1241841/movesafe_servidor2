@@ -224,3 +224,92 @@
         padding: 16px;
     }
 }
+
+
+/* ---------------------------------------- DOENTES ---------------------------------------- */
+.cabecalho-pagina {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+.separadores {
+    display: inline-flex;
+    gap: 4px;
+    padding: 4px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    margin-bottom: 16px;
+}
+
+.separadores a {
+    padding: 6px 16px;
+    border-radius: 999px;
+    font-size: .9rem;
+    font-weight: 500;
+    color: var(--text-muted);
+    text-decoration: none;
+}
+
+.separadores a.ativo {
+    background: var(--primary);
+    color: #fff;
+}
+
+.tabela-doentes th {
+    font-size: .8rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    color: var(--text-muted);
+}
+
+.acoes-linha {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+}
+
+.btn-icone {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    border-radius: 8px;
+    padding: 4px 9px;
+    font-size: .9rem;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.btn-icone:hover {
+    border-color: var(--primary);
+    color: var(--primary);
+}
+
+.formulario-doente {
+    max-width: 640px;
+}
+
+.formulario-doente .form-label {
+    font-weight: 500;
+    font-size: .9rem;
+}
+
+.formulario-doente .form-control:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 .2rem rgba(14, 95, 216, .15);
+}
+
+.dado .rotulo {
+    color: var(--text-muted);
+    font-size: .8rem;
+    text-transform: uppercase;
+    font-weight: 600;
+}
+
+.dado .valor-texto {
+    font-weight: 500;
+}

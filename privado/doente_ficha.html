@@ -1,0 +1,82 @@
+{% set css_pagina = "privado.css" %}
+{% set titulo_pagina = "Ficha do doente | MoveSafe" %}
+{% set menu_ativo = "doentes" %}
+{% include "assets/includes/head.html" %}
+
+<body>
+
+    {% include "assets/includes/privado/header.html" %}
+
+    <div class="layout">
+
+        {% include "assets/includes/privado/sidebar/dashboard.html" %}
+
+        <main class="conteudo">
+
+            <div class="cabecalho-pagina">
+                <div>
+                    <h1 class="h4 fw-bold mb-0">{{ doente.codigo_clinico }}</h1>
+                    <span class="legenda">Ficha do doente{% if doente.arquivado %} · arquivado{% endif %}</span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="{{ url_for('doentes.lista') }}" class="btn-contorno">Voltar</a>
+                    {% if not doente.arquivado %}
+                    <a href="{{ url_for('doentes.editar', doente_id=doente.id) }}" class="btn-movesafe">Editar</a>
+                    {% endif %}
+                </div>
+            </div>
+
+            {% include "assets/includes/privado/mensagens.html" %}
+
+            <div class="cartao mb-3">
+                <h2>Dados clínicos</h2>
+                <div class="row g-3">
+                    <div class="col-6 col-md-2 dado">
+                        <div class="rotulo">Idade</div>
+                        <div class="valor-texto">{{ doente.idade }} anos</div>
+                    </div>
+                    <div class="col-12 col-md-4 dado">
+                        <div class="rotulo">Patologia</div>
+                        <div class="valor-texto">{{ doente.patologia }}</div>
+                    </div>
+                    <div class="col-12 col-md-6 dado">
+                        <div class="rotulo">Protocolo de reabilitação</div>
+                        <div class="valor-texto">{{ doente.protocolo }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="cartao">
+                <h2>Sessões</h2>
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 tabela-doentes">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Hora de início</th>
+                                <th>Duração (min)</th>
+                                <th>Profissional</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in sessoes %}
+                            <tr>
+                                <td>{{ s.data }}</td>
+                                <td>{{ s.hora_inicio }}</td>
+                                <td>{{ s.duracao_min }}</td>
+                                <td>{{ s.profissional }}</td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center legenda py-4">Este doente ainda não tem sessões.</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    {% include "assets/includes/privado/footer.html" %}

@@ -1,0 +1,74 @@
+{% set css_pagina = "privado.css" %}
+{% set titulo_pagina = ("Editar doente" if editar else "Novo doente") ~ " | MoveSafe" %}
+{% set menu_ativo = "doentes" %}
+{% include "assets/includes/head.html" %}
+
+<body>
+
+    {% include "assets/includes/privado/header.html" %}
+
+    <div class="layout">
+
+        {% include "assets/includes/privado/sidebar/dashboard.html" %}
+
+        <main class="conteudo">
+
+            <div class="cabecalho-pagina">
+                <h1 class="h4 fw-bold mb-0">{{ 'Editar doente' if editar else 'Novo doente' }}</h1>
+                <a href="{{ url_for('doentes.ficha', doente_id=doente_id) if editar else url_for('doentes.lista') }}"
+                    class="btn-contorno">Cancelar</a>
+            </div>
+
+            {% if erros %}
+            <div class="alert alert-danger" role="alert">
+                {% for erro in erros %}
+                <div>{{ erro }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+
+            <div class="cartao">
+                <form method="post" class="formulario-doente" novalidate
+                    action="{{ url_for('doentes.editar', doente_id=doente_id) if editar else url_for('doentes.novo') }}">
+
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="codigo_clinico" class="form-label">Código clínico</label>
+                            <input type="text" class="form-control text-uppercase" id="codigo_clinico"
+                                name="codigo_clinico" placeholder="Ex: DOENTE-001" maxlength="30"
+                                value="{{ dados.codigo_clinico }}">
+                            <div class="form-text">Usa um código, nunca o nome real do doente.</div>
+                        </div>
+
+                        <div class="col-md-4">
+                            <label for="idade" class="form-label">Idade</label>
+                            <input type="number" class="form-control" id="idade" name="idade" min="0" max="120"
+                                value="{{ dados.idade }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="patologia" class="form-label">Patologia</label>
+                            <input type="text" class="form-control" id="patologia" name="patologia" maxlength="150"
+                                placeholder="Ex: Pós-enfarte do miocárdio" value="{{ dados.patologia }}">
+                        </div>
+
+                        <div class="col-12">
+                            <label for="protocolo" class="form-label">Protocolo de reabilitação</label>
+                            <input type="text" class="form-control" id="protocolo" name="protocolo" maxlength="200"
+                                placeholder="Ex: Fase II, 3 sessões por semana" value="{{ dados.protocolo }}">
+                        </div>
+
+                        <div class="col-12 mt-4">
+                            <button type="submit" class="btn-movesafe">
+                                {{ 'Guardar alterações' if editar else 'Registar doente' }}
+                            </button>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+    {% include "assets/includes/privado/footer.html" %}

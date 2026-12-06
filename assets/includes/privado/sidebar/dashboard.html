@@ -1,13 +1,15 @@
+{# menu_ativo vem da página que inclui este ficheiro (por defeito: dashboard) #}
+{% set ativo = menu_ativo | default('dashboard') %}
 <aside class="sidebar">
     <div class="titulo">Navegação</div>
     <nav>
-        <a href="{{ url_for('home.inicio') }}" class="ativo">
+        <a href="{{ url_for('home.inicio') }}" class="{{ 'ativo' if ativo == 'dashboard' }}">
             <i class="bi bi-speedometer2"></i>Dashboard
         </a>
         <a href="#" class="desativado" title="Em breve">
             <i class="bi bi-clock-history"></i>Histórico
         </a>
-        <a href="#" class="desativado" title="Em breve">
+        <a href="{{ url_for('doentes.lista') }}" class="{{ 'ativo' if ativo == 'doentes' }}">
             <i class="bi bi-people"></i>Doentes
         </a>
     </nav>

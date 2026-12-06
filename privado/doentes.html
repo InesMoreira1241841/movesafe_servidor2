@@ -1,0 +1,94 @@
+{% set css_pagina = "privado.css" %}
+{% set titulo_pagina = "Doentes | MoveSafe" %}
+{% set menu_ativo = "doentes" %}
+{% include "assets/includes/head.html" %}
+
+<body>
+
+    {% include "assets/includes/privado/header.html" %}
+
+    <div class="layout">
+
+        {% include "assets/includes/privado/sidebar/dashboard.html" %}
+
+        <main class="conteudo">
+
+            <div class="cabecalho-pagina">
+                <div>
+                    <h1 class="h4 fw-bold mb-0">Doentes</h1>
+                    <span class="legenda">Identificados só pelo código clínico.</span>
+                </div>
+                <a href="{{ url_for('doentes.novo') }}" class="btn-movesafe">
+                    <i class="bi bi-plus-lg me-1"></i>Novo doente
+                </a>
+            </div>
+
+            {% include "assets/includes/privado/mensagens.html" %}
+
+            <div class="separadores">
+                <a href="{{ url_for('doentes.lista') }}" class="{{ 'ativo' if not arquivados }}">Ativos</a>
+                <a href="{{ url_for('doentes.lista', modo='arquivados') }}" class="{{ 'ativo' if arquivados }}">Arquivados</a>
+            </div>
+
+            <div class="cartao">
+                <input type="search" id="filtroDoentes" class="form-control mb-3" style="max-width: 320px"
+                    placeholder="Filtrar por código, patologia…" aria-label="Filtrar doentes">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0 tabela-doentes" id="tabelaDoentes">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Idade</th>
+                                <th>Patologia</th>
+                                <th>Protocolo</th>
+                                <th>Sessões</th>
+                                <th class="text-end">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for d in doentes %}
+                            <tr>
+                                <td class="fw-semibold">{{ d.codigo_clinico }}</td>
+                                <td>{{ d.idade }}</td>
+                                <td>{{ d.patologia }}</td>
+                                <td>{{ d.protocolo }}</td>
+                                <td>{{ d.n_sessoes }}</td>
+                                <td>
+                                    <div class="acoes-linha">
+                                        <a href="{{ url_for('doentes.ficha', doente_id=d.id) }}" class="btn-icone"
+                                            title="Ver ficha"><i class="bi bi-eye"></i></a>
+                                        {% if not arquivados %}
+                                        <a href="{{ url_for('doentes.editar', doente_id=d.id) }}" class="btn-icone"
+                                            title="Editar"><i class="bi bi-pencil"></i></a>
+                                        <form method="post" action="{{ url_for('doentes.arquivar', doente_id=d.id) }}"
+                                            onsubmit="return confirm('Arquivar este doente? O histórico é mantido.');">
+                                            <button type="submit" class="btn-icone" title="Arquivar"><i
+                                                    class="bi bi-archive"></i></button>
+                                        </form>
+                                        {% else %}
+                                        <form method="post" action="{{ url_for('doentes.desarquivar', doente_id=d.id) }}"
+                                            onsubmit="return confirm('Restaurar este doente?');">
+                                            <button type="submit" class="btn-icone" title="Restaurar"><i
+                                                    class="bi bi-arrow-counterclockwise"></i></button>
+                                        </form>
+                                        {% endif %}
+                                    </div>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr>
+                                <td colspan="6" class="text-center legenda py-4">
+                                    {% if arquivados %}Não há doentes arquivados.{% else %}Ainda não há doentes registados.{% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    {% include "assets/includes/privado/footer.html" %}

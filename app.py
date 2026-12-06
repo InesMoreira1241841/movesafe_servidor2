@@ -10,6 +10,7 @@ from flask import Flask
 from config.config import APP_NAME, APP_VERSION, APP_COPYRIGHT, DATABASE_URL, SECRET_KEY
 from privado.includes.funcoes import iniciar_bd
 from privado.home import home
+from privado.doentes import doentes
 from privado.api import api
 from publico.index import index
 from publico.login import login
@@ -32,6 +33,7 @@ app.register_blueprint(index)
 app.register_blueprint(login)
 app.register_blueprint(logout)
 app.register_blueprint(home)
+app.register_blueprint(doentes)
 app.register_blueprint(api)
 
 

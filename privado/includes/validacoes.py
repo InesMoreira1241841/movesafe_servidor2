@@ -37,3 +37,24 @@ def validar_pacote(dados):
         erros.append("Zona inválida (usar: segura, limite ou sobrecarga).")
 
     return erros
+
+
+# ------------------------------ DOENTES ------------------------------
+
+def validar_doente(d):
+    """d = dicionário com codigo_clinico, idade, patologia, protocolo (texto)."""
+    erros = []
+
+    if not re.match(r"^[A-Z0-9\-]{3,30}$", d["codigo_clinico"]):
+        erros.append("O código clínico deve ter entre 3 e 30 caracteres (letras, números e hífens).")
+
+    if not d["idade"].isdigit() or not 0 <= int(d["idade"]) <= 120:
+        erros.append("A idade deve ser um número entre 0 e 120.")
+
+    if not d["patologia"] or len(d["patologia"]) > 150:
+        erros.append("A patologia é obrigatória (máximo 150 caracteres).")
+
+    if not d["protocolo"] or len(d["protocolo"]) > 200:
+        erros.append("O protocolo de reabilitação é obrigatório (máximo 200 caracteres).")
+
+    return erros
