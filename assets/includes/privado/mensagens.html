@@ -1,5 +1,5 @@
 {% with mensagens = get_flashed_messages(with_categories=true) %}
 {% for categoria, texto in mensagens %}
-<div class="alert alert-{{ 'success' if categoria == 'ok' else 'danger' }} py-2" role="status">{{ texto }}</div>
+<div class="alert alert-{{ {'ok': 'success', 'info': 'info'}.get(categoria, 'danger') }} py-2" role="status">{{ texto }}</div>
 {% endfor %}
 {% endwith %}

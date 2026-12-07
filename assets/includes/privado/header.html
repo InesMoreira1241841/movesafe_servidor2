@@ -5,7 +5,13 @@
     </a>
 
     <div class="d-flex align-items-center gap-3">
-        <span class="sessao-pill"><span class="ponto"></span>Sessão em curso</span>
+        {% if sessao %}
+        {% if sessao.estado == 'ativa' %}
+        <span class="sessao-pill"><span class="ponto"></span>Sessão nº {{ sessao.id }} em curso</span>
+        {% else %}
+        <span class="sessao-pill terminada"><span class="ponto"></span>Sessão nº {{ sessao.id }} terminada</span>
+        {% endif %}
+        {% endif %}
 
         <div class="dropdown">
             <button class="btn-utilizador dropdown-toggle" type="button" id="menuUtilizador"

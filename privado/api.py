@@ -29,6 +29,12 @@ def receber():
     if erros:
         return jsonify(erros=erros), 400
 
+    sessao = executar("SELECT estado FROM sessoes WHERE id=%s", (d["sessao_id"],), fetch=True)
+    if not sessao:
+        return jsonify(erro="sessão inexistente"), 404
+    if sessao[0]["estado"] != "ativa":
+        return jsonify(erro="sessão terminada"), 409
+
     executar(
         "INSERT INTO registos (sessao_id, timestamp, temperatura, fc, rmssd, "
         "emg_rms, fadiga_pct, zona, alerta_ativo) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",

@@ -40,3 +40,14 @@ CREATE TABLE IF NOT EXISTS registos (
     zona TEXT,
     alerta_ativo BOOLEAN
 );
+
+-- Doentes: arquivar em vez de apagar (preserva o histórico)
+ALTER TABLE doentes ADD COLUMN IF NOT EXISTS arquivado BOOLEAN NOT NULL DEFAULT FALSE;
+
+-- Sessões de reabilitação: estado ('ativa' ou 'terminada') e hora de fim.
+-- As sessões que já existiam ficam 'terminada'.
+ALTER TABLE sessoes ADD COLUMN IF NOT EXISTS estado TEXT NOT NULL DEFAULT 'terminada';
+ALTER TABLE sessoes ADD COLUMN IF NOT EXISTS hora_fim TEXT;
+
+-- Um doente só pode ter uma sessão ativa de cada vez
+CREATE UNIQUE INDEX IF NOT EXISTS ux_sessao_ativa_por_doente ON sessoes (doente_id) WHERE estado = 'ativa';

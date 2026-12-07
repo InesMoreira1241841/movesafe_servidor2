@@ -10,12 +10,27 @@ document.addEventListener("DOMContentLoaded", function () {
         iniciarDashboard();
     }
 
+    /* ============================================================
+       2. MÓDULO: DOENTES (filtro da tabela)
+       ============================================================ */
+    const filtro = document.getElementById("filtroDoentes");
+
+    if (filtro) {
+        filtro.addEventListener("input", function () {
+            const termo = this.value.toLowerCase();
+            document.querySelectorAll("#tabelaDoentes tbody tr").forEach(function (linha) {
+                linha.hidden = !linha.textContent.toLowerCase().includes(termo);
+            });
+        });
+    }
+
 });
 
 function iniciarDashboard() {
 
     // ---------- Configuração ----------
     const SESSAO_ID = window.SESSAO_ID || 1; // vem do home.html
+    const ATIVA = window.SESSAO_ATIVA !== false; // sessão terminada: só leitura, sem alertas
     const INTERVALO_MS = 2000;               // de quanto em quanto tempo vai buscar dados
     const REPETIR_SOM_MS = 10000;            // com o alerta ativo, repete o som a cada 10 s
 
@@ -159,14 +174,15 @@ function iniciarDashboard() {
             atualizarGrafico(graficos.emg,   horas, dados.map(d => d.emg_rms));
 
             // alerta
-            tratarAlerta(ultimo.alerta_ativo === true, horas[horas.length - 1]);
+            tratarAlerta(ATIVA && ultimo.alerta_ativo === true, horas[horas.length - 1]);
 
-            estado.textContent = 'Atualizado às ' + horas[horas.length - 1] + ' · sessão ' + SESSAO_ID;
+            estado.textContent = (ATIVA ? 'Atualizado às ' : 'Sessão terminada · dados até às ')
+                + horas[horas.length - 1] + ' · sessão ' + SESSAO_ID;
         } catch (e) {
             estado.textContent = 'Sem ligação ao servidor. A tentar de novo…';
         }
     }
 
-    setInterval(atualizar, INTERVALO_MS);
     atualizar();
+    if (ATIVA) setInterval(atualizar, INTERVALO_MS); // sessão terminada: carrega uma vez
 }

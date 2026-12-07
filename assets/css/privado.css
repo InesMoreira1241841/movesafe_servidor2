@@ -313,3 +313,46 @@
 .dado .valor-texto {
     font-weight: 500;
 }
+
+
+/* ---------------------------------------- SESSÕES ---------------------------------------- */
+.sessao-pill.terminada {
+    color: var(--text-muted);
+    background: var(--bg);
+}
+
+.sessao-pill.terminada .ponto {
+    background: var(--text-muted);
+}
+
+.badge-pequeno {
+    font-size: .8rem;
+    padding: 2px 10px;
+}
+
+.faixa-sessao {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    background: rgba(15, 181, 166, .10);
+    border: 1px solid rgba(15, 181, 166, .35);
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 16px;
+}
+
+.btn-terminar {
+    border: 1px solid var(--danger);
+    background: var(--surface);
+    color: var(--danger);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: .85rem;
+    font-weight: 600;
+}
+
+.btn-terminar:hover {
+    background: var(--danger-bg);
+}

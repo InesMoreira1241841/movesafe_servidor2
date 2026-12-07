@@ -5,11 +5,13 @@ import requests
 
 URL = sys.argv[1] if len(sys.argv) > 1 else "http://127.0.0.1:5000"
 CHAVE = sys.argv[2] if len(sys.argv) > 2 else "chave-de-teste"
+# Número da sessão de reabilitação em curso (aparece no dashboard)
+SESSAO_ID = int(sys.argv[3]) if len(sys.argv) > 3 else 1
 
 while True:
     zona = random.choice(["segura", "segura", "limite", "sobrecarga"])
     dados = {
-        "sessao_id": 1,
+        "sessao_id": SESSAO_ID,
         "timestamp": time.strftime("%Y-%m-%dT%H:%M:%S"),
         "temperatura": round(random.uniform(35.5, 38.0), 1),
         "fc": random.randint(60, 150),

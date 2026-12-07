@@ -21,12 +21,34 @@
                 <div class="d-flex gap-2">
                     <a href="{{ url_for('doentes.lista') }}" class="btn-contorno">Voltar</a>
                     {% if not doente.arquivado %}
-                    <a href="{{ url_for('doentes.editar', doente_id=doente.id) }}" class="btn-movesafe">Editar</a>
+                    <a href="{{ url_for('doentes.editar', doente_id=doente.id) }}" class="btn-contorno">Editar</a>
                     {% endif %}
                 </div>
             </div>
 
             {% include "assets/includes/privado/mensagens.html" %}
+
+            {% if ativa %}
+            <div class="faixa-sessao">
+                <div>
+                    <strong>Sessão nº {{ ativa.id }} em curso</strong>
+                    <span class="legenda"> · desde as {{ ativa.hora_inicio[:5] }}</span>
+                </div>
+                <div class="d-flex gap-2 flex-wrap">
+                    <a href="{{ url_for('sessoes.ver', sessao_id=ativa.id) }}" class="btn-movesafe">Abrir dashboard</a>
+                    <form method="post" action="{{ url_for('sessoes.terminar', sessao_id=ativa.id) }}"
+                        onsubmit="return confirm('Terminar a sessão de reabilitação?');">
+                        <button type="submit" class="btn-terminar" style="padding:10px 16px">Terminar sessão de reabilitação</button>
+                    </form>
+                </div>
+            </div>
+            {% elif not doente.arquivado %}
+            <form method="post" action="{{ url_for('sessoes.nova', doente_id=doente.id) }}" class="mb-3">
+                <button type="submit" class="btn-movesafe">
+                    <i class="bi bi-play-circle me-1"></i>Nova sessão de reabilitação
+                </button>
+            </form>
+            {% endif %}
 
             <div class="cartao mb-3">
                 <h2>Dados clínicos</h2>
@@ -47,28 +69,43 @@
             </div>
 
             <div class="cartao">
-                <h2>Sessões</h2>
+                <h2>Sessões de reabilitação</h2>
                 <div class="table-responsive">
                     <table class="table align-middle mb-0 tabela-doentes">
                         <thead>
                             <tr>
+                                <th>Nº</th>
                                 <th>Data</th>
-                                <th>Hora de início</th>
+                                <th>Início</th>
                                 <th>Duração (min)</th>
                                 <th>Profissional</th>
+                                <th>Estado</th>
+                                <th></th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for s in sessoes %}
                             <tr>
+                                <td class="fw-semibold">{{ s.id }}</td>
                                 <td>{{ s.data }}</td>
                                 <td>{{ s.hora_inicio }}</td>
-                                <td>{{ s.duracao_min }}</td>
+                                <td>{% if s.estado == 'ativa' %}em curso{% elif s.duracao_min %}{{ s.duracao_min }}{% else %}&lt; 1{% endif %}</td>
                                 <td>{{ s.profissional }}</td>
+                                <td>
+                                    {% if s.estado == 'ativa' %}
+                                    <span class="badge-estado estado-ok badge-pequeno">Em curso</span>
+                                    {% else %}
+                                    <span class="badge-estado badge-pequeno">Terminada</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('sessoes.ver', sessao_id=s.id) }}" class="btn-icone"
+                                        title="Abrir dashboard da sessão"><i class="bi bi-graph-up"></i></a>
+                                </td>
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="4" class="text-center legenda py-4">Este doente ainda não tem sessões.</td>
+                                <td colspan="7" class="text-center legenda py-4">Este doente ainda não tem sessões.</td>
                             </tr>
                             {% endfor %}
                         </tbody>

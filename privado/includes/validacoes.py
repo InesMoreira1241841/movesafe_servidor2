@@ -33,6 +33,9 @@ def validar_pacote(dados):
         erros.append("Campos em falta: " + ", ".join(em_falta) + ".")
         return erros
 
+    if not isinstance(dados["sessao_id"], int) or isinstance(dados["sessao_id"], bool):
+        erros.append("sessao_id tem de ser um número inteiro.")
+
     if dados["zona"] not in ZONAS:
         erros.append("Zona inválida (usar: segura, limite ou sobrecarga).")
 

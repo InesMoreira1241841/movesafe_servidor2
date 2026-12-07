@@ -17,10 +17,29 @@
                     <h1 class="h4 fw-bold mb-0">Dashboard</h1>
                     <span class="legenda" id="estadoLigacao">A ligar ao servidor…</span>
                 </div>
-                <button id="btnSom" class="btn-som" type="button">
-                    <i class="bi bi-volume-mute me-1"></i>Ativar som dos alertas
-                </button>
+                <div class="d-flex align-items-center gap-2 flex-wrap">
+                    <button id="btnSom" class="btn-som" type="button">
+                        <i class="bi bi-volume-mute me-1"></i>Ativar som dos alertas
+                    </button>
+                    {% if sessao.estado == 'ativa' %}
+                    <form method="post" action="{{ url_for('sessoes.terminar', sessao_id=sessao.id) }}"
+                        onsubmit="return confirm('Terminar a sessão de reabilitação?');">
+                        <button type="submit" class="btn-terminar">
+                            <i class="bi bi-stop-circle me-1"></i>Terminar sessão de reabilitação
+                        </button>
+                    </form>
+                    {% endif %}
+                </div>
             </div>
+
+            <div class="legenda mb-3">
+                Doente <a href="{{ url_for('doentes.ficha', doente_id=sessao.doente_id) }}">{{ sessao.codigo_clinico }}</a>
+                · sessão nº <strong>{{ sessao.id }}</strong>
+                · {{ sessao.data }}{% if sessao.hora_inicio %}, início às {{ sessao.hora_inicio[:5] }}{% endif %}
+                {% if sessao.estado == 'ativa' %}· o Servidor 1 deve enviar <code>"sessao_id": {{ sessao.id }}</code>{% endif %}
+            </div>
+
+            {% include "assets/includes/privado/mensagens.html" %}
 
             <!-- Alerta (aparece quando alerta_ativo = true) -->
             <div id="alertaCaixa" class="alerta-caixa d-none" role="alert">
@@ -100,7 +119,8 @@
 
     <!-- Variável passada do Python para o JavaScript (como no home.php do LusoHealth) -->
     <script>
-        window.SESSAO_ID = {{ sessao_id }};
+        window.SESSAO_ID = {{ sessao.id }};
+        window.SESSAO_ATIVA = {{ 'true' if sessao.estado == 'ativa' else 'false' }};
     </script>
 
     {% include "assets/includes/privado/footer.html" %}

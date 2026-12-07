@@ -77,7 +77,8 @@ def ficha(doente_id):
     sessoes = executar(
         "SELECT * FROM sessoes WHERE doente_id = %s ORDER BY id DESC",
         (doente_id,), fetch=True)
-    return render_template("privado/doente_ficha.html", doente=doente, sessoes=sessoes)
+    ativa = next((s for s in sessoes if s["estado"] == "ativa"), None)
+    return render_template("privado/doente_ficha.html", doente=doente, sessoes=sessoes, ativa=ativa)
 
 
 @doentes.route("/doentes/<int:doente_id>/editar", methods=["GET", "POST"])
@@ -116,6 +117,14 @@ def editar(doente_id):
 @exigir_login
 def arquivar(doente_id):
     _buscar_doente(doente_id)
+
+    ativas = executar(
+        "SELECT 1 FROM sessoes WHERE doente_id = %s AND estado = 'ativa' LIMIT 1",
+        (doente_id,), fetch=True)
+    if ativas:
+        flash("Não é possível arquivar: o doente tem uma sessão em curso. Termina-a primeiro.", "erro")
+        return redirect(url_for("doentes.ficha", doente_id=doente_id))
+
     executar("UPDATE doentes SET arquivado = TRUE WHERE id = %s", (doente_id,))
     flash("Doente arquivado. O histórico foi mantido.", "ok")
     return redirect(url_for("doentes.lista"))
