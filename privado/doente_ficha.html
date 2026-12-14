@@ -23,6 +23,7 @@
                     {% if not doente.arquivado %}
                     <a href="{{ url_for('doentes.editar', doente_id=doente.id) }}" class="btn-contorno">Editar</a>
                     {% endif %}
+                    <a href="{{ url_for('historico.ver', doente_id=doente.id) }}" class="btn-contorno">Histórico</a>
                 </div>
             </div>
 

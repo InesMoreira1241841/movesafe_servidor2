@@ -1,0 +1,93 @@
+{% set css_pagina = "privado.css" %}
+{% set titulo_pagina = "Histórico | MoveSafe" %}
+{% set menu_ativo = "doentes" %}
+{% include "assets/includes/head.html" %}
+
+<body>
+    {% include "assets/includes/privado/header.html" %}
+
+    <div class="layout">
+        {% include "assets/includes/privado/sidebar/dashboard.html" %}
+
+        <main class="conteudo">
+
+            <div class="cabecalho-pagina">
+                <div>
+                    <h1 class="h4 fw-bold mb-0">Histórico · {{ doente.codigo_clinico }}</h1>
+                    <span class="legenda">Comparação entre sessões de reabilitação.</span>
+                </div>
+                <a href="{{ url_for('doentes.ficha', doente_id=doente.id) }}" class="btn-contorno">Voltar à ficha</a>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-12 col-xl-6">
+                    <div class="cartao"><h2>VFC média – RMSSD (ms)</h2>
+                        <div class="grafico-caixa"><canvas id="hRmssd"></canvas></div></div>
+                </div>
+                <div class="col-12 col-xl-6">
+                    <div class="cartao"><h2>Fadiga muscular máxima (%)</h2>
+                        <div class="grafico-caixa"><canvas id="hFadiga"></canvas></div></div>
+                </div>
+            </div>
+
+            <div class="cartao">
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 tabela-doentes">
+                        <thead>
+                            <tr>
+                                <th>Sessão</th><th>Data</th><th>Duração</th><th>Temp. média</th>
+                                <th>FC média</th><th>RMSSD médio</th><th>Fadiga máx.</th>
+                                <th>Alertas</th><th>Segura / Limite / Sobrecarga</th><th></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for s in sessoes %}
+                            <tr>
+                                <td class="fw-semibold">{{ s.id }}</td>
+                                <td>{{ s.data }}</td>
+                                <td>{{ s.duracao_min if s.estado != 'ativa' else 'em curso' }} {% if s.estado != 'ativa' %}min{% endif %}</td>
+                                <td>{{ s.temp_media if s.temp_media is not none else '–' }}</td>
+                                <td>{{ s.fc_media|int if s.fc_media is not none else '–' }}</td>
+                                <td>{{ s.rmssd_medio if s.rmssd_medio is not none else '–' }}</td>
+                                <td>{{ s.fadiga_max if s.fadiga_max is not none else '–' }}</td>
+                                <td>{{ s.n_alertas }}</td>
+                                <td>
+                                    {% if s.n_registos %}
+                                    {{ (s.n_segura * 100 / s.n_registos)|round|int }}% /
+                                    {{ (s.n_limite * 100 / s.n_registos)|round|int }}% /
+                                    {{ (s.n_sobrecarga * 100 / s.n_registos)|round|int }}%
+                                    {% else %}–{% endif %}
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ url_for('sessoes.ver', sessao_id=s.id) }}" class="btn-icone" title="Abrir sessão"><i class="bi bi-graph-up"></i></a>
+                                </td>
+                            </tr>
+                            {% else %}
+                            <tr><td colspan="10" class="text-center legenda py-4">Ainda não há sessões.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+        </main>
+    </div>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const sessoes = {{ sessoes|tojson }};
+            const labels = sessoes.map(s => "Sessão " + s.id);
+            function grafico(id, valores, cor) {
+                new Chart(document.getElementById(id), {
+                    type: "bar",
+                    data: { labels: labels, datasets: [{ data: valores, backgroundColor: cor }] },
+                    options: { responsive: true, maintainAspectRatio: false,
+                               plugins: { legend: { display: false } } }
+                });
+            }
+            grafico("hRmssd", sessoes.map(s => s.rmssd_medio), "#0E5FD8");
+            grafico("hFadiga", sessoes.map(s => s.fadiga_max), "#7C5CFC");
+        });
+    </script>
+
+    {% include "assets/includes/privado/footer.html" %}

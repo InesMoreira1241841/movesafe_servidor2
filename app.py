@@ -16,6 +16,7 @@ from privado.api import api
 from publico.index import index
 from publico.login import login
 from publico.logout import logout
+from privado.historico import historico
 
 # template_folder="." -> os HTML são pedidos com o caminho a partir da raiz
 #                        (ex.: "publico/login.html", "assets/includes/head.html")
@@ -37,6 +38,7 @@ app.register_blueprint(home)
 app.register_blueprint(doentes)
 app.register_blueprint(sessoes)
 app.register_blueprint(api)
+app.register_blueprint(historico)
 
 
 @app.context_processor
