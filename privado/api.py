@@ -1,9 +1,9 @@
-# --------------------------------------------------------------------
-# Rotas da API (equivalente aos processa_*.php / *_ajax.php do LusoHealth)
-#   POST /api/dados            <- Servidor 1 (Pessoa 2); protegido pela chave X-API-Key
-#   GET  /api/ultimos/<sessao> -> dashboard; protegido pelo login do profissional
-#   GET  /saude                -> verificação rápida do estado
-# --------------------------------------------------------------------
+# API do Servidor 2: ingestão, consulta e eventos de alerta.
+import hmac
+from datetime import datetime, timezone
+
+import psycopg2
+import psycopg2.extras
 from flask import Blueprint, request, jsonify
 
 from config.config import CHAVE, DATABASE_URL
@@ -15,51 +15,113 @@ api = Blueprint("api", __name__)
 
 @api.route("/saude")
 def saude():
-    return jsonify(estado="online", base_de_dados=bool(DATABASE_URL))
+    if not DATABASE_URL:
+        return jsonify(estado="degradado", base_de_dados=False), 503
+    try:
+        with psycopg2.connect(DATABASE_URL) as con:
+            with con.cursor() as cur:
+                cur.execute("SELECT 1")
+                cur.fetchone()
+        return jsonify(estado="online", base_de_dados=True), 200
+    except psycopg2.Error:
+        return jsonify(estado="degradado", base_de_dados=False), 503
 
 
 @api.route("/api/dados", methods=["POST"])
 def receber():
-    if request.headers.get("X-API-Key") != CHAVE:
+    chave_recebida = request.headers.get("X-API-Key", "")
+    if not CHAVE or not hmac.compare_digest(chave_recebida, CHAVE):
         return jsonify(erro="não autorizado"), 401
+    if not request.is_json:
+        return jsonify(erro="Content-Type tem de ser application/json"), 400
 
-    d = request.get_json(silent=True)
-
-    erros = validar_pacote(d)
+    dados = request.get_json(silent=True)
+    erros = validar_pacote(dados)
     if erros:
         return jsonify(erros=erros), 400
+    if not DATABASE_URL:
+        return jsonify(erro="base de dados não configurada"), 503
 
-    sessao = executar("SELECT estado FROM sessoes WHERE id=%s", (d["sessao_id"],), fetch=True)
-    if not sessao:
-        return jsonify(erro="sessão inexistente"), 404
-    if sessao[0]["estado"] != "ativa":
-        return jsonify(erro="sessão terminada"), 409
+    # Normaliza timestamps sem fuso como UTC por compatibilidade com o contrato
+    # antigo; recomenda-se que o Servidor 1 passe sempre timestamp com Z/offset.
+    instante = datetime.fromisoformat(dados["timestamp"].replace("Z", "+00:00"))
+    if instante.tzinfo is None:
+        instante = instante.replace(tzinfo=timezone.utc)
+    timestamp_db = instante.astimezone(timezone.utc).isoformat().replace("+00:00", "Z")
 
-    executar(
-        "INSERT INTO registos (sessao_id, timestamp, temperatura, fc, rmssd, "
-        "emg_rms, fadiga_pct, zona, alerta_ativo) VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s)",
-        (d["sessao_id"], d["timestamp"], d["temperatura"], d["fc"], d["rmssd"],
-         d["emg_rms"], d["fadiga_pct"], d["zona"], bool(d["alerta_ativo"])))
-    return jsonify(ok=True), 201
+    try:
+        # Bloqueia a linha da sessão até à inserção: impede aceitar um pacote
+        # se a sessão for terminada em simultâneo.
+        con = psycopg2.connect(DATABASE_URL)
+        try:
+            with con:
+                with con.cursor(cursor_factory=psycopg2.extras.RealDictCursor) as cur:
+                    cur.execute("SELECT estado FROM sessoes WHERE id=%s FOR UPDATE", (dados["sessao_id"],))
+                    sessao = cur.fetchone()
+                    if not sessao:
+                        return jsonify(erro="sessão inexistente"), 404
+                    if sessao["estado"] != "ativa":
+                        return jsonify(erro="sessão terminada"), 409
+
+                    cur.execute("SELECT alerta_ativo FROM registos WHERE sessao_id=%s ORDER BY id DESC LIMIT 1",
+                                (dados["sessao_id"],))
+                    anterior = cur.fetchone()
+                    cur.execute(
+                        "INSERT INTO registos (sessao_id, timestamp, temperatura, fc, rmssd, emg_rms, fadiga_pct, zona, alerta_ativo) "
+                        "VALUES (%s,%s,%s,%s,%s,%s,%s,%s,%s) RETURNING id",
+                        (dados["sessao_id"], timestamp_db, dados["temperatura"], dados["fc"],
+                         dados["rmssd"], dados["emg_rms"], dados["fadiga_pct"], dados["zona"], dados["alerta_ativo"]))
+                    registo_id = cur.fetchone()["id"]
+
+                    if dados["alerta_ativo"] and (not anterior or not anterior["alerta_ativo"]):
+                        cur.execute(
+                            "INSERT INTO alertas (sessao_id, registo_id, timestamp, tipo, mensagem) "
+                            "VALUES (%s,%s,%s,%s,%s)",
+                            (dados["sessao_id"], registo_id, timestamp_db, "sobrecarga",
+                             "Foi recebido um novo evento de alerta de sobrecarga."))
+        finally:
+            con.close()
+        return jsonify(ok=True, registo_id=registo_id), 201
+    except psycopg2.Error:
+        # Não expor detalhes da base de dados ao emissor.
+        return jsonify(erro="falha ao guardar o registo"), 500
 
 
 @api.route("/api/ultimos/<int:sessao_id>")
 @exigir_login_api
 def ultimos(sessao_id):
     linhas = executar(
-        "SELECT * FROM registos WHERE sessao_id=%s ORDER BY id DESC LIMIT 60",
+        "SELECT * FROM (SELECT * FROM registos WHERE sessao_id=%s ORDER BY id DESC LIMIT 60) r ORDER BY id ASC",
         (sessao_id,), fetch=True)
-    return jsonify(linhas[::-1])
+    return jsonify(linhas)
 
 
 @api.route("/api/sessao/<int:sessao_id>/registos")
 @exigir_login_api
 def todos_registos(sessao_id):
-    """Devolve todos os registos de uma sessão, por ordem cronológica."""
-    existe = executar("SELECT id FROM sessoes WHERE id = %s", (sessao_id,), fetch=True)
+    existe = executar("SELECT id FROM sessoes WHERE id=%s", (sessao_id,), fetch=True)
+    if not existe:
+        return jsonify(erro="sessão inexistente"), 404
+    limite = min(max(request.args.get("limit", 5000, type=int), 1), 5000)
+    antes_id = request.args.get("before_id", type=int)
+    if antes_id:
+        linhas = executar(
+            "SELECT * FROM (SELECT * FROM registos WHERE sessao_id=%s AND id<%s ORDER BY id DESC LIMIT %s) r ORDER BY id ASC",
+            (sessao_id, antes_id, limite), fetch=True)
+    else:
+        linhas = executar(
+            "SELECT * FROM (SELECT * FROM registos WHERE sessao_id=%s ORDER BY id DESC LIMIT %s) r ORDER BY id ASC",
+            (sessao_id, limite), fetch=True)
+    return jsonify(linhas)
+
+
+@api.route("/api/sessao/<int:sessao_id>/alertas")
+@exigir_login_api
+def alertas_sessao(sessao_id):
+    existe = executar("SELECT id FROM sessoes WHERE id=%s", (sessao_id,), fetch=True)
     if not existe:
         return jsonify(erro="sessão inexistente"), 404
     linhas = executar(
-        "SELECT * FROM registos WHERE sessao_id = %s ORDER BY id ASC",
+        "SELECT id, timestamp, tipo, mensagem FROM alertas WHERE sessao_id=%s ORDER BY id DESC LIMIT 50",
         (sessao_id,), fetch=True)
     return jsonify(linhas)

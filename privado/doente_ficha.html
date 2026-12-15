@@ -39,12 +39,14 @@
                     <a href="{{ url_for('sessoes.ver', sessao_id=ativa.id) }}" class="btn-movesafe">Abrir dashboard</a>
                     <form method="post" action="{{ url_for('sessoes.terminar', sessao_id=ativa.id) }}"
                         onsubmit="return confirm('Terminar a sessão de reabilitação?');">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-terminar" style="padding:10px 16px">Terminar sessão de reabilitação</button>
                     </form>
                 </div>
             </div>
             {% elif not doente.arquivado %}
             <form method="post" action="{{ url_for('sessoes.nova', doente_id=doente.id) }}" class="mb-3">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                 <button type="submit" class="btn-movesafe">
                     <i class="bi bi-play-circle me-1"></i>Nova sessão de reabilitação
                 </button>

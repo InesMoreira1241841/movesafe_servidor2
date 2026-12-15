@@ -63,12 +63,14 @@
                                             title="Editar"><i class="bi bi-pencil"></i></a>
                                         <form method="post" action="{{ url_for('doentes.arquivar', doente_id=d.id) }}"
                                             onsubmit="return confirm('Arquivar este doente? O histórico é mantido.');">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                             <button type="submit" class="btn-icone" title="Arquivar"><i
                                                     class="bi bi-archive"></i></button>
                                         </form>
                                         {% else %}
                                         <form method="post" action="{{ url_for('doentes.desarquivar', doente_id=d.id) }}"
                                             onsubmit="return confirm('Restaurar este doente?');">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                                             <button type="submit" class="btn-icone" title="Restaurar"><i
                                                     class="bi bi-arrow-counterclockwise"></i></button>
                                         </form>

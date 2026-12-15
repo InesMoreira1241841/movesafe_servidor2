@@ -30,6 +30,7 @@
             <div class="cartao">
                 <form method="post" class="formulario-doente" novalidate
                     action="{{ url_for('doentes.editar', doente_id=doente_id) if editar else url_for('doentes.novo') }}">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
 
                     <div class="row g-3">
                         <div class="col-md-8">

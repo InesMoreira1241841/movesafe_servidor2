@@ -51,3 +51,21 @@ ALTER TABLE sessoes ADD COLUMN IF NOT EXISTS hora_fim TEXT;
 
 -- Um doente só pode ter uma sessão ativa de cada vez
 CREATE UNIQUE INDEX IF NOT EXISTS ux_sessao_ativa_por_doente ON sessoes (doente_id) WHERE estado = 'ativa';
+
+
+-- Índices para consultas frequentes do dashboard e histórico.
+CREATE INDEX IF NOT EXISTS ix_registos_sessao_id_id ON registos (sessao_id, id DESC);
+CREATE INDEX IF NOT EXISTS ix_registos_sessao_timestamp ON registos (sessao_id, timestamp);
+
+-- Eventos persistentes: um alerta não desaparece só porque chegou um novo pacote.
+CREATE TABLE IF NOT EXISTS alertas (
+    id BIGSERIAL PRIMARY KEY,
+    sessao_id INTEGER NOT NULL REFERENCES sessoes(id),
+    registo_id INTEGER NOT NULL REFERENCES registos(id),
+    timestamp TEXT NOT NULL,
+    tipo TEXT NOT NULL,
+    mensagem TEXT NOT NULL,
+    reconhecido BOOLEAN NOT NULL DEFAULT FALSE,
+    criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+CREATE INDEX IF NOT EXISTS ix_alertas_sessao_id ON alertas (sessao_id, id DESC);

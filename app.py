@@ -3,11 +3,13 @@
 # Cria a aplicação, liga as pastas e regista as rotas.
 # --------------------------------------------------------------------
 import os
+import hmac
+import secrets
 from datetime import timedelta
 
-from flask import Flask
+from flask import Flask, request, session, abort
 
-from config.config import APP_NAME, APP_VERSION, APP_COPYRIGHT, DATABASE_URL, SECRET_KEY
+from config.config import APP_NAME, APP_VERSION, APP_COPYRIGHT, DATABASE_URL, SECRET_KEY, IS_PRODUCTION
 from privado.includes.funcoes import iniciar_bd
 from privado.home import home
 from privado.doentes import doentes
@@ -27,7 +29,7 @@ app.config.update(
     SECRET_KEY=SECRET_KEY,
     SESSION_COOKIE_HTTPONLY=True,                          # o JavaScript não consegue ler o cookie
     SESSION_COOKIE_SAMESITE="Lax",
-    SESSION_COOKIE_SECURE=bool(os.environ.get("VERCEL")),  # só HTTPS quando está online
+    SESSION_COOKIE_SECURE=IS_PRODUCTION,  # só HTTPS quando está online
     PERMANENT_SESSION_LIFETIME=timedelta(hours=8),         # um turno de trabalho
 )
 
@@ -47,17 +49,31 @@ def variaveis_globais():
     return dict(APP_NAME=APP_NAME, APP_VERSION=APP_VERSION, APP_COPYRIGHT=APP_COPYRIGHT)
 
 
-_bd_pronta = False
+@app.context_processor
+def inject_csrf_token():
+    def csrf_token():
+        token = session.get("_csrf_token")
+        if not token:
+            token = secrets.token_urlsafe(32)
+            session["_csrf_token"] = token
+        return token
+    return {"csrf_token": csrf_token}
 
 
 @app.before_request
-def garantir_bd():
-    # Cria as tabelas na primeira chamada (só se já houver base de dados ligada)
-    global _bd_pronta
-    if not _bd_pronta and DATABASE_URL:
-        iniciar_bd()
-        _bd_pronta = True
+def proteger_post_csrf():
+    # A ingestão servidor-a-servidor usa X-API-Key; as restantes operações POST
+    # dependem da sessão do browser e exigem token CSRF.
+    if request.method == "POST" and request.path != "/api/dados":
+        esperado = session.get("_csrf_token", "")
+        recebido = request.form.get("_csrf_token", "") or request.headers.get("X-CSRF-Token", "")
+        if not esperado or not recebido or not hmac.compare_digest(esperado, recebido):
+            abort(400, description="Token CSRF inválido ou em falta.")
 
 
+# Inicialização explícita apenas no arranque local. Em produção, aplicar
+# migrations SQL como etapa de deploy, não durante uma requisição HTTP.
 if __name__ == "__main__":
-    app.run(debug=True)
+    if DATABASE_URL:
+        iniciar_bd()
+    app.run(debug=os.environ.get("FLASK_DEBUG") == "1", use_reloader=False)

@@ -82,7 +82,7 @@ def ficha(doente_id):
                ROUND(AVG(r.rmssd)::numeric, 1) AS rmssd_medio,
                ROUND(MAX(r.temperatura)::numeric, 1) AS temperatura_max,
                ROUND(MAX(r.fadiga_pct)::numeric, 1) AS fadiga_max,
-               COUNT(r.id) FILTER (WHERE r.alerta_ativo IS TRUE) AS n_alertas,
+               (SELECT COUNT(*) FROM alertas a WHERE a.sessao_id = s.id) AS n_alertas,
                ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'segura') / NULLIF(COUNT(r.id), 0), 1) AS pct_segura,
                ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'limite') / NULLIF(COUNT(r.id), 0), 1) AS pct_limite,
                ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'sobrecarga') / NULLIF(COUNT(r.id), 0), 1) AS pct_sobrecarga

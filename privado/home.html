@@ -24,6 +24,7 @@
                     {% if sessao.estado == 'ativa' %}
                     <form method="post" action="{{ url_for('sessoes.terminar', sessao_id=sessao.id) }}"
                         onsubmit="return confirm('Terminar a sessão de reabilitação?');">
+                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-terminar">
                             <i class="bi bi-stop-circle me-1"></i>Terminar sessão de reabilitação
                         </button>
@@ -37,8 +38,6 @@
                     }}</a>
                 · sessão nº <strong>{{ sessao.id }}</strong>
                 · {{ sessao.data }}{% if sessao.hora_inicio %}, início às {{ sessao.hora_inicio[:5] }}{% endif %}
-                {% if sessao.estado == 'ativa' %}· o Servidor 1 deve enviar <code>"sessao_id": {{ sessao.id }}</code>{%
-                endif %}
             </div>
 
             {% include "assets/includes/privado/mensagens.html" %}

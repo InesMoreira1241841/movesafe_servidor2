@@ -23,21 +23,54 @@ def validar_login(email, password):
 # ------------------------------ PACOTES DO SERVIDOR 1 ------------------------------
 
 def validar_pacote(dados):
+    """Valida estrutura/tipos e limites técnicos de transporte (não clínicos)."""
+    from datetime import datetime
+    import math
+
+    if not isinstance(dados, dict):
+        return ["O corpo tem de ser um objeto JSON."]
+
     erros = []
-
-    if not dados:
-        return ["JSON inválido."]
-
     em_falta = [c for c in CAMPOS if c not in dados]
     if em_falta:
-        erros.append("Campos em falta: " + ", ".join(em_falta) + ".")
-        return erros
+        return ["Campos em falta: " + ", ".join(em_falta) + "."]
 
-    if not isinstance(dados["sessao_id"], int) or isinstance(dados["sessao_id"], bool):
-        erros.append("sessao_id tem de ser um número inteiro.")
+    sid = dados["sessao_id"]
+    if not isinstance(sid, int) or isinstance(sid, bool) or sid <= 0:
+        erros.append("sessao_id tem de ser um inteiro positivo.")
 
-    if dados["zona"] not in ZONAS:
+    zona = dados["zona"]
+    if not isinstance(zona, str) or zona not in ZONAS:
         erros.append("Zona inválida (usar: segura, limite ou sobrecarga).")
+
+    if not isinstance(dados["alerta_ativo"], bool):
+        erros.append("alerta_ativo tem de ser booleano (true/false).")
+    if not isinstance(dados["fc"], int) or isinstance(dados["fc"], bool):
+        erros.append("fc tem de ser um número inteiro.")
+
+    limites = {
+        "temperatura": (20.0, 50.0),  # limites técnicos muito amplos, não limiares clínicos
+        "fc": (20.0, 250.0),
+        "rmssd": (0.0, 500.0),
+        "emg_rms": (0.0, 100000.0),
+        "fadiga_pct": (0.0, 100.0),
+    }
+    for campo, (minimo, maximo) in limites.items():
+        valor = dados[campo]
+        if isinstance(valor, bool) or not isinstance(valor, (int, float)):
+            erros.append(f"{campo} tem de ser numérico.")
+            continue
+        if not math.isfinite(float(valor)) or not minimo <= float(valor) <= maximo:
+            erros.append(f"{campo} está fora dos limites técnicos aceites ({minimo:g}–{maximo:g}).")
+
+    timestamp = dados["timestamp"]
+    if not isinstance(timestamp, str) or len(timestamp) > 40:
+        erros.append("timestamp tem de ser uma string ISO 8601 válida.")
+    else:
+        try:
+            datetime.fromisoformat(timestamp.replace("Z", "+00:00"))
+        except ValueError:
+            erros.append("timestamp tem de respeitar o formato ISO 8601.")
 
     return erros
 
