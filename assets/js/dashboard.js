@@ -145,7 +145,8 @@ function iniciarDashboard() {
     async function atualizar() {
         const estado = document.getElementById('estadoLigacao');
         try {
-            const r = await fetch('/api/ultimos/' + SESSAO_ID);
+            const endpoint = ATIVA ? '/api/ultimos/' + SESSAO_ID : '/api/sessao/' + SESSAO_ID + '/registos';
+            const r = await fetch(endpoint);
             if (r.status === 401) { // sessão expirada: volta ao login
                 window.location.href = '/login';
                 return;

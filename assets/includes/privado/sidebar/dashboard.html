@@ -6,7 +6,7 @@
         <a href="{{ url_for('home.inicio') }}" class="{{ 'ativo' if ativo == 'dashboard' }}">
             <i class="bi bi-speedometer2"></i>Dashboard
         </a>
-        <a href="#" class="desativado" title="Em breve">
+        <a href="{{ url_for('historico.escolher') }}" class="{{ 'ativo' if ativo == 'historico' }}">
             <i class="bi bi-clock-history"></i>Histórico
         </a>
         <a href="{{ url_for('doentes.lista') }}" class="{{ 'ativo' if ativo == 'doentes' }}">

@@ -81,6 +81,12 @@
                                 <th>Duração (min)</th>
                                 <th>Profissional</th>
                                 <th>Estado</th>
+                                <th>FC média</th>
+                                <th>RMSSD médio</th>
+                                <th>Temp. máx.</th>
+                                <th>Fadiga máx.</th>
+                                <th>Tempo nas zonas (S / L / S)</th>
+                                <th>Alertas</th>
                                 <th></th>
                             </tr>
                         </thead>
@@ -99,6 +105,12 @@
                                     <span class="badge-estado badge-pequeno">Terminada</span>
                                     {% endif %}
                                 </td>
+                                <td>{{ s.fc_media if s.fc_media is not none else '–' }}</td>
+                                <td>{{ s.rmssd_medio if s.rmssd_medio is not none else '–' }}</td>
+                                <td>{{ s.temperatura_max if s.temperatura_max is not none else '–' }}</td>
+                                <td>{{ s.fadiga_max if s.fadiga_max is not none else '–' }}</td>
+                                <td>{% if s.n_registos %}{{ s.pct_segura }}% / {{ s.pct_limite }}% / {{ s.pct_sobrecarga }}%{% else %}–{% endif %}</td>
+                                <td>{{ s.n_alertas }}</td>
                                 <td class="text-end">
                                     <a href="{{ url_for('sessoes.ver', sessao_id=s.id) }}" class="btn-icone"
                                         title="Abrir dashboard da sessão"><i class="bi bi-graph-up"></i></a>
@@ -106,7 +118,7 @@
                             </tr>
                             {% else %}
                             <tr>
-                                <td colspan="7" class="text-center legenda py-4">Este doente ainda não tem sessões.</td>
+                                <td colspan="13" class="text-center legenda py-4">Este doente ainda não tem sessões.</td>
                             </tr>
                             {% endfor %}
                         </tbody>

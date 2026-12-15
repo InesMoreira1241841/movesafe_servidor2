@@ -50,3 +50,16 @@ def ultimos(sessao_id):
         "SELECT * FROM registos WHERE sessao_id=%s ORDER BY id DESC LIMIT 60",
         (sessao_id,), fetch=True)
     return jsonify(linhas[::-1])
+
+
+@api.route("/api/sessao/<int:sessao_id>/registos")
+@exigir_login_api
+def todos_registos(sessao_id):
+    """Devolve todos os registos de uma sessão, por ordem cronológica."""
+    existe = executar("SELECT id FROM sessoes WHERE id = %s", (sessao_id,), fetch=True)
+    if not existe:
+        return jsonify(erro="sessão inexistente"), 404
+    linhas = executar(
+        "SELECT * FROM registos WHERE sessao_id = %s ORDER BY id ASC",
+        (sessao_id,), fetch=True)
+    return jsonify(linhas)

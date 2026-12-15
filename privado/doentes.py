@@ -75,7 +75,23 @@ def novo():
 def ficha(doente_id):
     doente = _buscar_doente(doente_id)
     sessoes = executar(
-        "SELECT * FROM sessoes WHERE doente_id = %s ORDER BY id DESC",
+        """
+        SELECT s.id, s.data, s.hora_inicio, s.duracao_min, s.profissional, s.estado,
+               COUNT(r.id) AS n_registos,
+               ROUND(AVG(r.fc)::numeric, 1) AS fc_media,
+               ROUND(AVG(r.rmssd)::numeric, 1) AS rmssd_medio,
+               ROUND(MAX(r.temperatura)::numeric, 1) AS temperatura_max,
+               ROUND(MAX(r.fadiga_pct)::numeric, 1) AS fadiga_max,
+               COUNT(r.id) FILTER (WHERE r.alerta_ativo IS TRUE) AS n_alertas,
+               ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'segura') / NULLIF(COUNT(r.id), 0), 1) AS pct_segura,
+               ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'limite') / NULLIF(COUNT(r.id), 0), 1) AS pct_limite,
+               ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'sobrecarga') / NULLIF(COUNT(r.id), 0), 1) AS pct_sobrecarga
+        FROM sessoes s
+        LEFT JOIN registos r ON r.sessao_id = s.id
+        WHERE s.doente_id = %s
+        GROUP BY s.id
+        ORDER BY s.id DESC
+        """,
         (doente_id,), fetch=True)
     ativa = next((s for s in sessoes if s["estado"] == "ativa"), None)
     return render_template("privado/doente_ficha.html", doente=doente, sessoes=sessoes, ativa=ativa)

@@ -33,10 +33,12 @@
             </div>
 
             <div class="legenda mb-3">
-                Doente <a href="{{ url_for('doentes.ficha', doente_id=sessao.doente_id) }}">{{ sessao.codigo_clinico }}</a>
+                Doente <a href="{{ url_for('doentes.ficha', doente_id=sessao.doente_id) }}">{{ sessao.codigo_clinico
+                    }}</a>
                 · sessão nº <strong>{{ sessao.id }}</strong>
                 · {{ sessao.data }}{% if sessao.hora_inicio %}, início às {{ sessao.hora_inicio[:5] }}{% endif %}
-                {% if sessao.estado == 'ativa' %}· o Servidor 1 deve enviar <code>"sessao_id": {{ sessao.id }}</code>{% endif %}
+                {% if sessao.estado == 'ativa' %}· o Servidor 1 deve enviar <code>"sessao_id": {{ sessao.id }}</code>{%
+                endif %}
             </div>
 
             {% include "assets/includes/privado/mensagens.html" %}
@@ -68,19 +70,22 @@
                 </div>
                 <div class="col-6 col-lg-2">
                     <div class="cartao metrica">
-                        <div class="nome"><span class="marcador" style="background:var(--ecg)"></span>Freq. cardíaca</div>
+                        <div class="nome"><span class="marcador" style="background:var(--ecg)"></span>Freq. cardíaca
+                        </div>
                         <div><span class="valor" id="valFc">–</span><span class="unidade">bpm</span></div>
                     </div>
                 </div>
                 <div class="col-6 col-lg-2">
                     <div class="cartao metrica">
-                        <div class="nome"><span class="marcador" style="background:var(--primary)"></span>VFC (RMSSD)</div>
+                        <div class="nome"><span class="marcador" style="background:var(--primary)"></span>VFC (RMSSD)
+                        </div>
                         <div><span class="valor" id="valRmssd">–</span><span class="unidade">ms</span></div>
                     </div>
                 </div>
                 <div class="col-6 col-lg-2">
                     <div class="cartao metrica">
-                        <div class="nome"><span class="marcador" style="background:var(--emg)"></span>Fadiga muscular</div>
+                        <div class="nome"><span class="marcador" style="background:var(--emg)"></span>Fadiga muscular
+                        </div>
                         <div><span class="valor" id="valFadiga">–</span><span class="unidade">%</span></div>
                     </div>
                 </div>
@@ -118,9 +123,20 @@
     </div>
 
     <!-- Variável passada do Python para o JavaScript (como no home.php do LusoHealth) -->
+    <script id="dados-sessao" type="application/json">
+        {
+            "sessao_id": {{ sessao.id | tojson }},
+            "sessao_ativa": {{ (sessao.estado == 'ativa') | tojson }}
+        }
+    </script>
+
     <script>
-        window.SESSAO_ID = {{ sessao.id }};
-        window.SESSAO_ATIVA = {{ 'true' if sessao.estado == 'ativa' else 'false' }};
+        const dadosSessao = JSON.parse(
+            document.getElementById("dados-sessao").textContent
+        );
+
+        window.SESSAO_ID = dadosSessao.sessao_id;
+        window.SESSAO_ATIVA = dadosSessao.sessao_ativa;
     </script>
 
     {% include "assets/includes/privado/footer.html" %}
