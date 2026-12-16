@@ -1,4 +1,6 @@
 # API do Servidor 2: ingestão, consulta e eventos de alerta.
+import logging
+
 import hmac
 from datetime import datetime, timezone
 
@@ -11,6 +13,7 @@ from privado.includes.funcoes import executar, exigir_login_api
 from privado.includes.validacoes import validar_pacote
 
 api = Blueprint("api", __name__)
+logger = logging.getLogger(__name__)
 
 
 @api.route("/saude")
@@ -23,7 +26,11 @@ def saude():
                 cur.execute("SELECT 1")
                 cur.fetchone()
         return jsonify(estado="online", base_de_dados=True), 200
-    except psycopg2.Error:
+    except psycopg2.Error as erro:
+        logger.exception(
+            "Falha na verificação de ligação à base de dados: %s",
+            erro
+        )
         return jsonify(estado="degradado", base_de_dados=False), 503
 
 
