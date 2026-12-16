@@ -1,9 +1,11 @@
 # --------------------------------------------------------------------
-# Módulo Doentes: lista, novo, ficha, editar, arquivar e desarquivar
-# SEGURANÇA: todas as rotas exigem login. Arquivar/desarquivar são POST
-# (um link GET podia ser disparado sem querer) e nunca se apaga nada.
+# Módulo Doentes: lista, novo, ficha, editar, arquivar e desarquivar.
+# Cada profissional só pode consultar e gerir os seus próprios doentes.
 # --------------------------------------------------------------------
-from flask import Blueprint, render_template, request, redirect, url_for, flash, abort
+from flask import (
+    Blueprint, render_template, request, redirect, url_for,
+    flash, abort, session
+)
 
 from privado.includes.funcoes import executar, exigir_login
 from privado.includes.validacoes import validar_doente
@@ -21,8 +23,14 @@ def _ler_formulario():
 
 
 def _buscar_doente(doente_id):
-    linhas = executar("SELECT * FROM doentes WHERE id = %s", (doente_id,), fetch=True)
+    """Devolve o doente apenas se pertencer ao profissional autenticado."""
+    linhas = executar(
+        "SELECT * FROM doentes WHERE id = %s AND profissional_id = %s",
+        (doente_id, session.get("profissional_id")),
+        fetch=True
+    )
     if not linhas:
+        # Não revelar se o ID existe mas pertence a outro profissional.
         abort(404)
     return linhas[0]
 
@@ -30,7 +38,9 @@ def _buscar_doente(doente_id):
 def _codigo_em_uso(codigo, ignorar_id=0):
     linhas = executar(
         "SELECT 1 FROM doentes WHERE codigo_clinico = %s AND id <> %s LIMIT 1",
-        (codigo, ignorar_id), fetch=True)
+        (codigo, ignorar_id),
+        fetch=True
+    )
     return bool(linhas)
 
 
@@ -39,41 +49,78 @@ def _codigo_em_uso(codigo, ignorar_id=0):
 def lista():
     arquivados = request.args.get("modo") == "arquivados"
     linhas = executar(
-        "SELECT d.*, (SELECT COUNT(*) FROM sessoes s WHERE s.doente_id = d.id) AS n_sessoes "
-        "FROM doentes d WHERE d.arquivado = %s ORDER BY d.codigo_clinico",
-        (arquivados,), fetch=True)
-    return render_template("privado/doentes.html", doentes=linhas, arquivados=arquivados)
+        """
+        SELECT d.*,
+               (SELECT COUNT(*) FROM sessoes s WHERE s.doente_id = d.id) AS n_sessoes
+        FROM doentes d
+        WHERE d.profissional_id = %s AND d.arquivado = %s
+        ORDER BY d.codigo_clinico
+        """,
+        (session.get("profissional_id"), arquivados),
+        fetch=True
+    )
+    return render_template(
+        "privado/doentes.html",
+        doentes=linhas,
+        arquivados=arquivados
+    )
 
 
 @doentes.route("/doentes/novo", methods=["GET", "POST"])
 @exigir_login
 def novo():
     erros = []
-    dados = {"codigo_clinico": "", "idade": "", "patologia": "", "protocolo": ""}
+    dados = {
+        "codigo_clinico": "",
+        "idade": "",
+        "patologia": "",
+        "protocolo": ""
+    }
 
     if request.method == "POST":
         dados = _ler_formulario()
         erros = validar_doente(dados)
 
         if not erros and _codigo_em_uso(dados["codigo_clinico"]):
-            erros.append("O código clínico '" + dados["codigo_clinico"] + "' já existe.")
+            erros.append(
+                "O código clínico '" + dados["codigo_clinico"] + "' já existe."
+            )
 
         if not erros:
             linhas = executar(
-                "INSERT INTO doentes (codigo_clinico, idade, patologia, protocolo) "
-                "VALUES (%s, %s, %s, %s) RETURNING id",
-                (dados["codigo_clinico"], int(dados["idade"]), dados["patologia"], dados["protocolo"]),
-                fetch=True)
+                """
+                INSERT INTO doentes
+                    (codigo_clinico, idade, patologia, protocolo, profissional_id)
+                VALUES (%s, %s, %s, %s, %s)
+                RETURNING id
+                """,
+                (
+                    dados["codigo_clinico"],
+                    int(dados["idade"]),
+                    dados["patologia"],
+                    dados["protocolo"],
+                    session.get("profissional_id")
+                ),
+                fetch=True
+            )
             flash("Doente registado com sucesso.", "ok")
-            return redirect(url_for("doentes.ficha", doente_id=linhas[0]["id"]))
+            return redirect(
+                url_for("doentes.ficha", doente_id=linhas[0]["id"])
+            )
 
-    return render_template("privado/doente_form.html", dados=dados, erros=erros, editar=False)
+    return render_template(
+        "privado/doente_form.html",
+        dados=dados,
+        erros=erros,
+        editar=False
+    )
 
 
 @doentes.route("/doentes/<int:doente_id>")
 @exigir_login
 def ficha(doente_id):
     doente = _buscar_doente(doente_id)
+
     sessoes = executar(
         """
         SELECT s.id, s.data, s.hora_inicio, s.duracao_min, s.profissional, s.estado,
@@ -92,9 +139,17 @@ def ficha(doente_id):
         GROUP BY s.id
         ORDER BY s.id DESC
         """,
-        (doente_id,), fetch=True)
+        (doente_id,),
+        fetch=True
+    )
+
     ativa = next((s for s in sessoes if s["estado"] == "ativa"), None)
-    return render_template("privado/doente_ficha.html", doente=doente, sessoes=sessoes, ativa=ativa)
+    return render_template(
+        "privado/doente_ficha.html",
+        doente=doente,
+        sessoes=sessoes,
+        ativa=ativa
+    )
 
 
 @doentes.route("/doentes/<int:doente_id>/editar", methods=["GET", "POST"])
@@ -102,6 +157,7 @@ def ficha(doente_id):
 def editar(doente_id):
     doente = _buscar_doente(doente_id)
     erros = []
+
     dados = {
         "codigo_clinico": doente["codigo_clinico"] or "",
         "idade": str(doente["idade"] if doente["idade"] is not None else ""),
@@ -114,19 +170,38 @@ def editar(doente_id):
         erros = validar_doente(dados)
 
         if not erros and _codigo_em_uso(dados["codigo_clinico"], doente_id):
-            erros.append("O código clínico '" + dados["codigo_clinico"] + "' já existe.")
+            erros.append(
+                "O código clínico '" + dados["codigo_clinico"] + "' já existe."
+            )
 
         if not erros:
             executar(
-                "UPDATE doentes SET codigo_clinico = %s, idade = %s, patologia = %s, protocolo = %s "
-                "WHERE id = %s",
-                (dados["codigo_clinico"], int(dados["idade"]), dados["patologia"],
-                 dados["protocolo"], doente_id))
+                """
+                UPDATE doentes
+                SET codigo_clinico = %s, idade = %s, patologia = %s, protocolo = %s
+                WHERE id = %s AND profissional_id = %s
+                """,
+                (
+                    dados["codigo_clinico"],
+                    int(dados["idade"]),
+                    dados["patologia"],
+                    dados["protocolo"],
+                    doente_id,
+                    session.get("profissional_id")
+                )
+            )
             flash("Doente atualizado com sucesso.", "ok")
-            return redirect(url_for("doentes.ficha", doente_id=doente_id))
+            return redirect(
+                url_for("doentes.ficha", doente_id=doente_id)
+            )
 
-    return render_template("privado/doente_form.html", dados=dados, erros=erros,
-                           editar=True, doente_id=doente_id)
+    return render_template(
+        "privado/doente_form.html",
+        dados=dados,
+        erros=erros,
+        editar=True,
+        doente_id=doente_id
+    )
 
 
 @doentes.route("/doentes/<int:doente_id>/arquivar", methods=["POST"])
@@ -135,13 +210,35 @@ def arquivar(doente_id):
     _buscar_doente(doente_id)
 
     ativas = executar(
-        "SELECT 1 FROM sessoes WHERE doente_id = %s AND estado = 'ativa' LIMIT 1",
-        (doente_id,), fetch=True)
+        """
+        SELECT 1
+        FROM sessoes s
+        JOIN doentes d ON d.id = s.doente_id
+        WHERE s.doente_id = %s
+          AND d.profissional_id = %s
+          AND s.estado = 'ativa'
+        LIMIT 1
+        """,
+        (doente_id, session.get("profissional_id")),
+        fetch=True
+    )
+
     if ativas:
-        flash("Não é possível arquivar: o doente tem uma sessão em curso. Termina-a primeiro.", "erro")
+        flash(
+            "Não é possível arquivar: o doente tem uma sessão em curso. "
+            "Termina-a primeiro.",
+            "erro"
+        )
         return redirect(url_for("doentes.ficha", doente_id=doente_id))
 
-    executar("UPDATE doentes SET arquivado = TRUE WHERE id = %s", (doente_id,))
+    executar(
+        """
+        UPDATE doentes
+        SET arquivado = TRUE
+        WHERE id = %s AND profissional_id = %s
+        """,
+        (doente_id, session.get("profissional_id"))
+    )
     flash("Doente arquivado. O histórico foi mantido.", "ok")
     return redirect(url_for("doentes.lista"))
 
@@ -150,6 +247,14 @@ def arquivar(doente_id):
 @exigir_login
 def desarquivar(doente_id):
     _buscar_doente(doente_id)
-    executar("UPDATE doentes SET arquivado = FALSE WHERE id = %s", (doente_id,))
+
+    executar(
+        """
+        UPDATE doentes
+        SET arquivado = FALSE
+        WHERE id = %s AND profissional_id = %s
+        """,
+        (doente_id, session.get("profissional_id"))
+    )
     flash("Doente restaurado.", "ok")
     return redirect(url_for("doentes.lista", modo="arquivados"))

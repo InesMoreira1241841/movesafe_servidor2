@@ -1,18 +1,9 @@
-
 # --------------------------------------------------------------------
-# Dashboard (equivalente ao home.php)
-# O dashboard de uma sessão está em privado/sessoes.py (/sessoes/<id>).
-# Esta rota leva à sessão que estiver em curso.
-# SEGURANÇA: só acessível com o login feito.
+# Dashboard: encaminha para uma sessão ativa pertencente ao profissional.
 # --------------------------------------------------------------------
-
 from flask import (
-    Blueprint,
-    redirect,
-    url_for,
-    flash,
-    current_app,
-    abort
+    Blueprint, redirect, url_for, flash,
+    current_app, abort, session
 )
 
 from privado.includes.funcoes import executar, exigir_login
@@ -23,26 +14,25 @@ home = Blueprint("home", __name__)
 @home.route("/dashboard")
 @exigir_login
 def inicio():
-
     try:
         ativas = executar(
             """
-            SELECT id
-            FROM sessoes
-            WHERE estado = 'ativa'
-            ORDER BY id DESC
+            SELECT s.id
+            FROM sessoes s
+            JOIN doentes d ON d.id = s.doente_id
+            WHERE s.estado = 'ativa'
+              AND d.profissional_id = %s
+            ORDER BY s.id DESC
             LIMIT 1
             """,
+            (session.get("profissional_id"),),
             fetch=True
         )
-
     except Exception as err:
-
         current_app.logger.exception(
             "Não foi possível carregar o dashboard: %s",
             err
         )
-
         abort(
             503,
             description=(
@@ -52,12 +42,8 @@ def inicio():
         )
 
     if ativas:
-
         return redirect(
-            url_for(
-                "sessoes.ver",
-                sessao_id=ativas[0]["id"]
-            )
+            url_for("sessoes.ver", sessao_id=ativas[0]["id"])
         )
 
     flash(
@@ -65,5 +51,4 @@ def inicio():
         "Escolhe um doente e inicia uma nova sessão.",
         "info"
     )
-
     return redirect(url_for("doentes.lista"))

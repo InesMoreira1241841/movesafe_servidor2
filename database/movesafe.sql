@@ -1,7 +1,5 @@
 -- --------------------------------------------------------
 -- MoveSafe - Esquema da base de dados (PostgreSQL / Neon)
--- Este ficheiro é lido automaticamente pela aplicação (iniciar_bd)
--- e também pode ser corrido à mão no editor SQL do Neon.
 -- --------------------------------------------------------
 
 CREATE TABLE IF NOT EXISTS profissionais (
@@ -16,8 +14,21 @@ CREATE TABLE IF NOT EXISTS doentes (
     codigo_clinico TEXT,
     idade INTEGER,
     patologia TEXT,
-    protocolo TEXT
+    protocolo TEXT,
+    profissional_id INTEGER REFERENCES profissionais(id) ON DELETE RESTRICT
 );
+
+-- Migração idempotente para bases de dados já existentes.
+ALTER TABLE doentes
+    ADD COLUMN IF NOT EXISTS profissional_id INTEGER
+    REFERENCES profissionais(id) ON DELETE RESTRICT;
+
+-- Doentes: arquivar em vez de apagar, preservando o histórico.
+ALTER TABLE doentes
+    ADD COLUMN IF NOT EXISTS arquivado BOOLEAN NOT NULL DEFAULT FALSE;
+
+CREATE INDEX IF NOT EXISTS ix_doentes_profissional_arquivado_codigo
+    ON doentes (profissional_id, arquivado, codigo_clinico);
 
 CREATE TABLE IF NOT EXISTS sessoes (
     id SERIAL PRIMARY KEY,
@@ -41,23 +52,26 @@ CREATE TABLE IF NOT EXISTS registos (
     alerta_ativo BOOLEAN
 );
 
--- Doentes: arquivar em vez de apagar (preserva o histórico)
-ALTER TABLE doentes ADD COLUMN IF NOT EXISTS arquivado BOOLEAN NOT NULL DEFAULT FALSE;
-
 -- Sessões de reabilitação: estado ('ativa' ou 'terminada') e hora de fim.
--- As sessões que já existiam ficam 'terminada'.
-ALTER TABLE sessoes ADD COLUMN IF NOT EXISTS estado TEXT NOT NULL DEFAULT 'terminada';
-ALTER TABLE sessoes ADD COLUMN IF NOT EXISTS hora_fim TEXT;
+ALTER TABLE sessoes
+    ADD COLUMN IF NOT EXISTS estado TEXT NOT NULL DEFAULT 'terminada';
 
--- Um doente só pode ter uma sessão ativa de cada vez
-CREATE UNIQUE INDEX IF NOT EXISTS ux_sessao_ativa_por_doente ON sessoes (doente_id) WHERE estado = 'ativa';
+ALTER TABLE sessoes
+    ADD COLUMN IF NOT EXISTS hora_fim TEXT;
 
+-- Um doente só pode ter uma sessão ativa de cada vez.
+CREATE UNIQUE INDEX IF NOT EXISTS ux_sessao_ativa_por_doente
+    ON sessoes (doente_id)
+    WHERE estado = 'ativa';
 
 -- Índices para consultas frequentes do dashboard e histórico.
-CREATE INDEX IF NOT EXISTS ix_registos_sessao_id_id ON registos (sessao_id, id DESC);
-CREATE INDEX IF NOT EXISTS ix_registos_sessao_timestamp ON registos (sessao_id, timestamp);
+CREATE INDEX IF NOT EXISTS ix_registos_sessao_id_id
+    ON registos (sessao_id, id DESC);
 
--- Eventos persistentes: um alerta não desaparece só porque chegou um novo pacote.
+CREATE INDEX IF NOT EXISTS ix_registos_sessao_timestamp
+    ON registos (sessao_id, timestamp);
+
+-- Eventos persistentes de alerta.
 CREATE TABLE IF NOT EXISTS alertas (
     id BIGSERIAL PRIMARY KEY,
     sessao_id INTEGER NOT NULL REFERENCES sessoes(id),
@@ -68,4 +82,6 @@ CREATE TABLE IF NOT EXISTS alertas (
     reconhecido BOOLEAN NOT NULL DEFAULT FALSE,
     criado_em TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
-CREATE INDEX IF NOT EXISTS ix_alertas_sessao_id ON alertas (sessao_id, id DESC);
+
+CREATE INDEX IF NOT EXISTS ix_alertas_sessao_id
+    ON alertas (sessao_id, id DESC);
