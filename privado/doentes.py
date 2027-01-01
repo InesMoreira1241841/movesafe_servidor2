@@ -1,7 +1,9 @@
+
 # --------------------------------------------------------------------
 # Módulo Doentes: lista, novo, ficha, editar, arquivar e desarquivar.
 # Cada profissional só pode consultar e gerir os seus próprios doentes.
 # --------------------------------------------------------------------
+
 from flask import (
     Blueprint, render_template, request, redirect, url_for,
     flash, abort, session
@@ -25,22 +27,41 @@ def _ler_formulario():
 def _buscar_doente(doente_id):
     """Devolve o doente apenas se pertencer ao profissional autenticado."""
     linhas = executar(
-        "SELECT * FROM doentes WHERE id = %s AND profissional_id = %s",
+        """
+        SELECT d.*,
+               'DOEN-' || LPAD(
+                   d.id::text,
+                   GREATEST(6, LENGTH(d.id::text)),
+                   '0'
+               ) AS codigo_interno
+        FROM doentes d
+        WHERE d.id = %s
+          AND d.profissional_id = %s
+        """,
         (doente_id, session.get("profissional_id")),
         fetch=True
     )
+
     if not linhas:
         # Não revelar se o ID existe mas pertence a outro profissional.
         abort(404)
+
     return linhas[0]
 
 
 def _codigo_em_uso(codigo, ignorar_id=0):
     linhas = executar(
-        "SELECT 1 FROM doentes WHERE codigo_clinico = %s AND id <> %s LIMIT 1",
+        """
+        SELECT 1
+        FROM doentes
+        WHERE codigo_clinico = %s
+          AND id <> %s
+        LIMIT 1
+        """,
         (codigo, ignorar_id),
         fetch=True
     )
+
     return bool(linhas)
 
 
@@ -48,17 +69,29 @@ def _codigo_em_uso(codigo, ignorar_id=0):
 @exigir_login
 def lista():
     arquivados = request.args.get("modo") == "arquivados"
+
     linhas = executar(
         """
         SELECT d.*,
-               (SELECT COUNT(*) FROM sessoes s WHERE s.doente_id = d.id) AS n_sessoes
+               'DOEN-' || LPAD(
+                   d.id::text,
+                   GREATEST(6, LENGTH(d.id::text)),
+                   '0'
+               ) AS codigo_interno,
+               (
+                   SELECT COUNT(*)
+                   FROM sessoes s
+                   WHERE s.doente_id = d.id
+               ) AS n_sessoes
         FROM doentes d
-        WHERE d.profissional_id = %s AND d.arquivado = %s
+        WHERE d.profissional_id = %s
+          AND d.arquivado = %s
         ORDER BY d.codigo_clinico
         """,
         (session.get("profissional_id"), arquivados),
         fetch=True
     )
+
     return render_template(
         "privado/doentes.html",
         doentes=linhas,
@@ -70,6 +103,7 @@ def lista():
 @exigir_login
 def novo():
     erros = []
+
     dados = {
         "codigo_clinico": "",
         "idade": "",
@@ -90,7 +124,13 @@ def novo():
             linhas = executar(
                 """
                 INSERT INTO doentes
-                    (codigo_clinico, idade, patologia, protocolo, profissional_id)
+                    (
+                        codigo_clinico,
+                        idade,
+                        patologia,
+                        protocolo,
+                        profissional_id
+                    )
                 VALUES (%s, %s, %s, %s, %s)
                 RETURNING id
                 """,
@@ -103,7 +143,9 @@ def novo():
                 ),
                 fetch=True
             )
+
             flash("Doente registado com sucesso.", "ok")
+
             return redirect(
                 url_for("doentes.ficha", doente_id=linhas[0]["id"])
             )
@@ -123,16 +165,41 @@ def ficha(doente_id):
 
     sessoes = executar(
         """
-        SELECT s.id, s.data, s.hora_inicio, s.duracao_min, s.profissional, s.estado,
-               COUNT(r.id) AS n_registos,
-               ROUND(AVG(r.fc)::numeric, 1) AS fc_media,
-               ROUND(AVG(r.rmssd)::numeric, 1) AS rmssd_medio,
-               ROUND(MAX(r.temperatura)::numeric, 1) AS temperatura_max,
-               ROUND(MAX(r.fadiga_pct)::numeric, 1) AS fadiga_max,
-               (SELECT COUNT(*) FROM alertas a WHERE a.sessao_id = s.id) AS n_alertas,
-               ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'segura') / NULLIF(COUNT(r.id), 0), 1) AS pct_segura,
-               ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'limite') / NULLIF(COUNT(r.id), 0), 1) AS pct_limite,
-               ROUND(100.0 * COUNT(r.id) FILTER (WHERE r.zona = 'sobrecarga') / NULLIF(COUNT(r.id), 0), 1) AS pct_sobrecarga
+        SELECT
+            s.id,
+            s.data,
+            s.hora_inicio,
+            s.duracao_min,
+            s.profissional,
+            s.estado,
+            COUNT(r.id) AS n_registos,
+            ROUND(AVG(r.fc)::numeric, 1) AS fc_media,
+            ROUND(AVG(r.rmssd)::numeric, 1) AS rmssd_medio,
+            ROUND(MAX(r.temperatura)::numeric, 1) AS temperatura_max,
+            ROUND(MAX(r.fadiga_pct)::numeric, 1) AS fadiga_max,
+            (
+                SELECT COUNT(*)
+                FROM alertas a
+                WHERE a.sessao_id = s.id
+            ) AS n_alertas,
+            ROUND(
+                100.0 * COUNT(r.id) FILTER (
+                    WHERE r.zona = 'segura'
+                ) / NULLIF(COUNT(r.id), 0),
+                1
+            ) AS pct_segura,
+            ROUND(
+                100.0 * COUNT(r.id) FILTER (
+                    WHERE r.zona = 'limite'
+                ) / NULLIF(COUNT(r.id), 0),
+                1
+            ) AS pct_limite,
+            ROUND(
+                100.0 * COUNT(r.id) FILTER (
+                    WHERE r.zona = 'sobrecarga'
+                ) / NULLIF(COUNT(r.id), 0),
+                1
+            ) AS pct_sobrecarga
         FROM sessoes s
         LEFT JOIN registos r ON r.sessao_id = s.id
         WHERE s.doente_id = %s
@@ -143,7 +210,11 @@ def ficha(doente_id):
         fetch=True
     )
 
-    ativa = next((s for s in sessoes if s["estado"] == "ativa"), None)
+    ativa = next(
+        (s for s in sessoes if s["estado"] == "ativa"),
+        None
+    )
+
     return render_template(
         "privado/doente_ficha.html",
         doente=doente,
@@ -160,7 +231,9 @@ def editar(doente_id):
 
     dados = {
         "codigo_clinico": doente["codigo_clinico"] or "",
-        "idade": str(doente["idade"] if doente["idade"] is not None else ""),
+        "idade": str(
+            doente["idade"] if doente["idade"] is not None else ""
+        ),
         "patologia": doente["patologia"] or "",
         "protocolo": doente["protocolo"] or "",
     }
@@ -169,7 +242,10 @@ def editar(doente_id):
         dados = _ler_formulario()
         erros = validar_doente(dados)
 
-        if not erros and _codigo_em_uso(dados["codigo_clinico"], doente_id):
+        if not erros and _codigo_em_uso(
+            dados["codigo_clinico"],
+            doente_id
+        ):
             erros.append(
                 "O código clínico '" + dados["codigo_clinico"] + "' já existe."
             )
@@ -178,8 +254,13 @@ def editar(doente_id):
             executar(
                 """
                 UPDATE doentes
-                SET codigo_clinico = %s, idade = %s, patologia = %s, protocolo = %s
-                WHERE id = %s AND profissional_id = %s
+                SET
+                    codigo_clinico = %s,
+                    idade = %s,
+                    patologia = %s,
+                    protocolo = %s
+                WHERE id = %s
+                  AND profissional_id = %s
                 """,
                 (
                     dados["codigo_clinico"],
@@ -190,7 +271,9 @@ def editar(doente_id):
                     session.get("profissional_id")
                 )
             )
+
             flash("Doente atualizado com sucesso.", "ok")
+
             return redirect(
                 url_for("doentes.ficha", doente_id=doente_id)
             )
@@ -229,17 +312,23 @@ def arquivar(doente_id):
             "Termina-a primeiro.",
             "erro"
         )
-        return redirect(url_for("doentes.ficha", doente_id=doente_id))
+
+        return redirect(
+            url_for("doentes.ficha", doente_id=doente_id)
+        )
 
     executar(
         """
         UPDATE doentes
         SET arquivado = TRUE
-        WHERE id = %s AND profissional_id = %s
+        WHERE id = %s
+          AND profissional_id = %s
         """,
         (doente_id, session.get("profissional_id"))
     )
+
     flash("Doente arquivado. O histórico foi mantido.", "ok")
+
     return redirect(url_for("doentes.lista"))
 
 
@@ -252,9 +341,14 @@ def desarquivar(doente_id):
         """
         UPDATE doentes
         SET arquivado = FALSE
-        WHERE id = %s AND profissional_id = %s
+        WHERE id = %s
+          AND profissional_id = %s
         """,
         (doente_id, session.get("profissional_id"))
     )
+
     flash("Doente restaurado.", "ok")
-    return redirect(url_for("doentes.lista", modo="arquivados"))
+
+    return redirect(
+        url_for("doentes.lista", modo="arquivados")
+    )

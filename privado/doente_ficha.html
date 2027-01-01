@@ -1,3 +1,4 @@
+
 {% set css_pagina = "privado.css" %}
 {% set titulo_pagina = "Ficha do doente | MoveSafe" %}
 {% set menu_ativo = "doentes" %}
@@ -15,15 +16,24 @@
 
             <div class="cabecalho-pagina">
                 <div>
-                    <h1 class="h4 fw-bold mb-0">{{ doente.codigo_clinico }}</h1>
-                    <span class="legenda">Ficha do doente{% if doente.arquivado %} · arquivado{% endif %}</span>
+                    <h1 class="h4 fw-bold mb-0">{{ doente.codigo_interno }}</h1>
+                    <span class="legenda">
+                        Código clínico: {{ doente.codigo_clinico }}
+                        · Ficha do doente
+                        {% if doente.arquivado %} · arquivado{% endif %}
+                    </span>
                 </div>
+
                 <div class="d-flex gap-2">
                     <a href="{{ url_for('doentes.lista') }}" class="btn-contorno">Voltar</a>
+
                     {% if not doente.arquivado %}
-                    <a href="{{ url_for('doentes.editar', doente_id=doente.id) }}" class="btn-contorno">Editar</a>
+                    <a href="{{ url_for('doentes.editar', doente_id=doente.id) }}"
+                        class="btn-contorno">Editar</a>
                     {% endif %}
-                    <a href="{{ url_for('historico.ver', doente_id=doente.id) }}" class="btn-contorno">Histórico</a>
+
+                    <a href="{{ url_for('historico.ver', doente_id=doente.id) }}"
+                        class="btn-contorno">Histórico</a>
                 </div>
             </div>
 
@@ -35,18 +45,32 @@
                     <strong>Sessão nº {{ ativa.id }} em curso</strong>
                     <span class="legenda"> · desde as {{ ativa.hora_inicio[:5] }}</span>
                 </div>
+
                 <div class="d-flex gap-2 flex-wrap">
-                    <a href="{{ url_for('sessoes.ver', sessao_id=ativa.id) }}" class="btn-movesafe">Abrir dashboard</a>
-                    <form method="post" action="{{ url_for('sessoes.terminar', sessao_id=ativa.id) }}"
+                    <a href="{{ url_for('sessoes.ver', sessao_id=ativa.id) }}"
+                        class="btn-movesafe">Abrir dashboard</a>
+
+                    <form method="post"
+                        action="{{ url_for('sessoes.terminar', sessao_id=ativa.id) }}"
                         onsubmit="return confirm('Terminar a sessão de reabilitação?');">
-                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
-                        <button type="submit" class="btn-terminar" style="padding:10px 16px">Terminar sessão de reabilitação</button>
+
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+                        <button type="submit" class="btn-terminar" style="padding:10px 16px">
+                            Terminar sessão de reabilitação
+                        </button>
                     </form>
                 </div>
             </div>
+
             {% elif not doente.arquivado %}
-            <form method="post" action="{{ url_for('sessoes.nova', doente_id=doente.id) }}" class="mb-3">
-                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
+            <form method="post"
+                action="{{ url_for('sessoes.nova', doente_id=doente.id) }}"
+                class="mb-3">
+
+                <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+
                 <button type="submit" class="btn-movesafe">
                     <i class="bi bi-play-circle me-1"></i>Nova sessão de reabilitação
                 </button>
@@ -55,26 +79,43 @@
 
             <div class="cartao mb-3">
                 <h2>Dados clínicos</h2>
+
                 <div class="row g-3">
+
+                    <div class="col-12 col-md-3 dado">
+                        <div class="rotulo">Código interno</div>
+                        <div class="valor-texto">{{ doente.codigo_interno }}</div>
+                    </div>
+
+                    <div class="col-12 col-md-3 dado">
+                        <div class="rotulo">Código clínico</div>
+                        <div class="valor-texto">{{ doente.codigo_clinico }}</div>
+                    </div>
+
                     <div class="col-6 col-md-2 dado">
                         <div class="rotulo">Idade</div>
                         <div class="valor-texto">{{ doente.idade }} anos</div>
                     </div>
+
                     <div class="col-12 col-md-4 dado">
                         <div class="rotulo">Patologia</div>
                         <div class="valor-texto">{{ doente.patologia }}</div>
                     </div>
-                    <div class="col-12 col-md-6 dado">
+
+                    <div class="col-12 dado">
                         <div class="rotulo">Protocolo de reabilitação</div>
                         <div class="valor-texto">{{ doente.protocolo }}</div>
                     </div>
+
                 </div>
             </div>
 
             <div class="cartao">
                 <h2>Sessões de reabilitação</h2>
+
                 <div class="table-responsive">
                     <table class="table align-middle mb-0 tabela-doentes">
+
                         <thead>
                             <tr>
                                 <th>Nº</th>
@@ -92,38 +133,74 @@
                                 <th></th>
                             </tr>
                         </thead>
+
                         <tbody>
                             {% for s in sessoes %}
+
                             <tr>
                                 <td class="fw-semibold">{{ s.id }}</td>
                                 <td>{{ s.data }}</td>
                                 <td>{{ s.hora_inicio }}</td>
-                                <td>{% if s.estado == 'ativa' %}em curso{% elif s.duracao_min %}{{ s.duracao_min }}{% else %}&lt; 1{% endif %}</td>
-                                <td>{{ s.profissional }}</td>
+
                                 <td>
                                     {% if s.estado == 'ativa' %}
-                                    <span class="badge-estado estado-ok badge-pequeno">Em curso</span>
+                                        em curso
+                                    {% elif s.duracao_min %}
+                                        {{ s.duracao_min }}
                                     {% else %}
-                                    <span class="badge-estado badge-pequeno">Terminada</span>
+                                        &lt; 1
                                     {% endif %}
                                 </td>
+
+                                <td>{{ s.profissional }}</td>
+
+                                <td>
+                                    {% if s.estado == 'ativa' %}
+                                    <span class="badge-estado estado-ok badge-pequeno">
+                                        Em curso
+                                    </span>
+                                    {% else %}
+                                    <span class="badge-estado badge-pequeno">
+                                        Terminada
+                                    </span>
+                                    {% endif %}
+                                </td>
+
                                 <td>{{ s.fc_media if s.fc_media is not none else '–' }}</td>
                                 <td>{{ s.rmssd_medio if s.rmssd_medio is not none else '–' }}</td>
                                 <td>{{ s.temperatura_max if s.temperatura_max is not none else '–' }}</td>
                                 <td>{{ s.fadiga_max if s.fadiga_max is not none else '–' }}</td>
-                                <td>{% if s.n_registos %}{{ s.pct_segura }}% / {{ s.pct_limite }}% / {{ s.pct_sobrecarga }}%{% else %}–{% endif %}</td>
+
+                                <td>
+                                    {% if s.n_registos %}
+                                        {{ s.pct_segura }}% / {{ s.pct_limite }}% / {{ s.pct_sobrecarga }}%
+                                    {% else %}
+                                        –
+                                    {% endif %}
+                                </td>
+
                                 <td>{{ s.n_alertas }}</td>
+
                                 <td class="text-end">
-                                    <a href="{{ url_for('sessoes.ver', sessao_id=s.id) }}" class="btn-icone"
-                                        title="Abrir dashboard da sessão"><i class="bi bi-graph-up"></i></a>
+                                    <a href="{{ url_for('sessoes.ver', sessao_id=s.id) }}"
+                                        class="btn-icone"
+                                        title="Abrir dashboard da sessão">
+                                        <i class="bi bi-graph-up"></i>
+                                    </a>
                                 </td>
                             </tr>
+
                             {% else %}
+
                             <tr>
-                                <td colspan="13" class="text-center legenda py-4">Este doente ainda não tem sessões.</td>
+                                <td colspan="13" class="text-center legenda py-4">
+                                    Este doente ainda não tem sessões.
+                                </td>
                             </tr>
+
                             {% endfor %}
                         </tbody>
+
                     </table>
                 </div>
             </div>
