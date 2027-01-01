@@ -112,6 +112,12 @@ function iniciarDashboard() {
 
     const btnSom = document.getElementById('btnSom');
 
+    if (!ATIVA) {
+        btnSom.disabled = true;
+        btnSom.innerHTML = '<i class="bi bi-volume-mute me-1"></i>Som indisponível · sessão terminada';
+        btnSom.title = 'Os alertas sonoros só estão disponíveis durante sessões ativas.';
+    }
+
     btnSom.addEventListener('click', () => {
         audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
         somAtivo = !somAtivo;
@@ -126,7 +132,8 @@ function iniciarDashboard() {
     });
 
     function tocarAlerta() {
-        if (!somAtivo || !audioCtx) return;
+        // Impede o som em sessões terminadas ou quando o som não está ativo
+        if (!ATIVA || !somAtivo || !audioCtx) return;
 
         ultimoSom = Date.now();
 
@@ -164,13 +171,19 @@ function iniciarDashboard() {
 
     function tratarAlerta(ativo, hora) {
         const caixa = document.getElementById('alertaCaixa');
+        const titulo = document.getElementById('alertaTitulo');
 
         caixa.classList.toggle('d-none', !ativo);
 
         if (ativo) {
-            document.getElementById('alertaHora').textContent = 'Último registo às ' + hora;
+            titulo.textContent = ATIVA
+                ? 'Alerta: doente em zona de sobrecarga'
+                : 'Último registo da sessão: zona de sobrecarga';
 
-            if (!alertaAnterior || Date.now() - ultimoSom > REPETIR_SOM_MS) {
+            document.getElementById('alertaHora').textContent =
+                'Último registo às ' + hora;
+
+            if (ATIVA && (!alertaAnterior || Date.now() - ultimoSom > REPETIR_SOM_MS)) {
                 tocarAlerta();
             }
         }
@@ -263,7 +276,9 @@ function iniciarDashboard() {
             }
 
             if (!Array.isArray(dados) || dados.length === 0) {
-                estado.textContent = 'Ligado, à espera de dados da sessão ' + SESSAO_ID;
+                estado.textContent = ATIVA
+                    ? 'Ligado, à espera de dados da sessão ' + SESSAO_ID
+                    : 'Sessão terminada · sem registos de telemetria';
                 return;
             }
 
