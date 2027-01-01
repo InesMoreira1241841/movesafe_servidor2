@@ -73,6 +73,9 @@ def entrar():
                     session.permanent = True
 
                     session["profissional_id"] = utilizador["id"]
+                    session["codigo_profissional"] = (
+                        f"PROF-{utilizador['id']:06d}"
+                    )
                     session["nome"] = utilizador["nome"]
                     session["email"] = utilizador["email"]
 
