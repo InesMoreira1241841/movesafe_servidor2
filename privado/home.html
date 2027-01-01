@@ -24,7 +24,7 @@
                     {% if sessao.estado == 'ativa' %}
                     <form method="post" action="{{ url_for('sessoes.terminar', sessao_id=sessao.id) }}"
                         onsubmit="return confirm('Terminar a sessão de reabilitação?');">
-                            <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token() }}">
                         <button type="submit" class="btn-terminar">
                             <i class="bi bi-stop-circle me-1"></i>Terminar sessão de reabilitação
                         </button>
@@ -87,6 +87,33 @@
                         </div>
                         <div><span class="valor" id="valFadiga">–</span><span class="unidade">%</span></div>
                     </div>
+                </div>
+            </div>
+
+            <!-- Histórico de eventos de alerta -->
+            <div class="cartao mb-3">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+                    <h2 class="mb-0">Eventos de alerta</h2>
+                    <span class="legenda" id="estadoAlertas">A carregar eventos...</span>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table align-middle mb-0 tabela-doentes">
+                        <thead>
+                            <tr>
+                                <th>Data e hora</th>
+                                <th>Tipo</th>
+                                <th>Mensagem</th>
+                            </tr>
+                        </thead>
+                        <tbody id="listaAlertas">
+                            <tr>
+                                <td colspan="3" class="text-center legenda py-3">
+                                    A carregar eventos de alerta...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
 
